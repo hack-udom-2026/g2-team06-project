@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>รายละเอียดกีฬา - YALA ACTIVE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <nav aria-label="เมนูหลัก">
+    <a class="brand" href="index.html">🏃 YALA <span>ACTIVE</span></a>
+    <div class="menu">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="sports.html" aria-current="page">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#stats">สถิติ</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+      <a class="cta" href="index.html#join">เริ่มต้นเลย</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="page-hero" id="sports">
+      <h2>รายละเอียดกีฬา 12 ประเภท</h2>
+      <p class="subtitle">เรียนรู้วิธีเล่น กติกา อุปกรณ์ ประโยชน์ และข้อควรระวังของแต่ละกีฬา ค้นหาได้ทั้งชื่อไทยและอังกฤษ</p>
+      <div class="filter-bar">
+        <input id="search-input" type="text" aria-label="ช่องค้นหากีฬา" placeholder="🔍 ค้นหากีฬา เช่น ฟุตซอล หรือ Futsal">
+        <div class="filter-chips">
+          <button class="chip active" data-filter="all">ทั้งหมด</button>
+          <button class="chip" data-filter="team">🤝 กีฬาเล่นเป็นทีม</button>
+          <button class="chip" data-filter="racket">🏸 กีฬาใช้ไม้</button>
+          <button class="chip" data-filter="combat">🥋 ศิลปะการต่อสู้</button>
+          <button class="chip" data-filter="fitness">💃 ฟิตเนสและการเต้น</button>
+          <button class="chip" data-filter="water">🏊 กีฬาในน้ำ</button>
+        </div>
+      </div>
+      <p id="no-result" hidden>😕 ไม่พบกีฬาที่ค้นหา ลองพิมพ์เป็นภาษาไทยหรืออังกฤษ หรือเลือกหมวดอื่นดูนะ</p>
+      <a class="btn-ghost back-home" href="index.html">🏠 กลับหน้าหลัก</a>
+    </section>
+
+    <section class="category" data-category="team">
+      <h2 class="category-title">🤝 กีฬาเล่นเป็นทีม</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?q=70&w=600&auto=format&fit=crop" alt="ฟุตบอล (ภาพประกอบ)">
+          <h3>ฟุตบอล<span class="sport-name-en">Football</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> แบ่งเป็น 2 ทีม ๆ ละ 11 คน ใช้เท้าส่งและเลี้ยงบอล (ห้ามใช้มือ ยกเว้นผู้รักษาประตู) โดยมุ่งยิงบอลเข้าประตูคู่แข่ง ทำประตูได้มากกว่าเป็นผู้ชนะ</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> เวลา 90 นาที แบ่งเป็น 2 ไทม์ ๆ ละ 45 นาที ทำประตู 1 ลูกได้ 1 แต้ม ห้ามดึงผู้เล่น ใช้มือ หรือเล่นอันตราย ฝ่าฝืนจะโดนใบเหลือง-ใบแดง</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ลูกฟุตบอล รองเท้าฟุตบอล ปกแข้ง เสื้อชุดกีฬา และประตู 2 ข้าง</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> เสริมความแข็งแรงขา ระบบหัวใจและหลอดเลือด ความอดทน และการทำงานเป็นทีม</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> อบอุ่นร่างกายก่อนเล่น สวมปกแข้งทุกครั้ง ดื่มน้ำเพียงพอ และหยุดพักเมื่อเหนื่อยหอบ</p>
+        </div>
+
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=70&w=600&auto=format&fit=crop" alt="ฟุตซอล (ภาพประกอบ)">
+          <h3>ฟุตซอล<span class="sport-name-en">Futsal</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> 5 คนต่อทีม (รวมผู้รักษาประตู) เล่นในสนามเล็กแบบในร่ม เน้นการส่งบอลระยะสั้น ความเร็ว และการยิงประตูขนาดเล็ก</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> เวลา 2 ช่วง ช่วงละ 20 นาที เปลี่ยนผู้เล่นสำรองได้ไม่จำกัด บอลออกนอกสนามใช้การเตะเข้าเล่น (kick-in) ห้ามผู้รักษาประตูรับบอลกลับด้วยมือจากเพื่อน</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ลูกฟุตซอล (เด้งต่ำกว่าฟุตบอล) รองเท้าพื้นเรียบ เสื้อชุดกีฬา ปกแข้ง และประตูฟุตซอล</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> พัฒนาความคล่องตัว ไอคิวสนาม ทักษะความแม่นยำระยะสั้น และเผาผลาญพลังงานสูง</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> พื้นสนามในร่มอาจลื่น ควรสวมรองเท้าพื้นยาง อบอุ่นข้อเท้าและหัวเข่าก่อนเล่นทุกครั้ง</p>
+        </div>
+
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1546519638-68e109498ffc?q=70&w=600&auto=format&fit=crop" alt="บาสเกตบอล (ภาพประกอบ)">
+          <h3>บาสเกตบอล<span class="sport-name-en">Basketball</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> 5 คนต่อทีม เลี้ยงบอล (dribble) ส่งบอล และยิงลงห่วงของคู่แข่ง ทำแต้มได้มากกว่าภายในเวลาการแข่งขันเป็นผู้ชนะ</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> ห้ามเดินถือบอลโดยไม่เลี้ยง (traveling) ห้ามเลี้ยงบอลด้วยสองมือแล้วเลี้ยงซ้ำ (double dribble) ยิงในเส้นได้ 2 แต้ม นอกเส้นสามแต้ม ฟาวล์ครบ 5 ครั้งต้องออกจากเกม</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ลูกบาสเกตบอล ห่วงและแป้น รองเท้าบาสเกตบอล และเสื้อชุดกีฬา</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> ช่วยการเจริญเติบโตด้านความสูง พลังกระโดด ความแข็งแรง และการวางแผนเกมเป็นทีม</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> อบอุ่นข้อเท้าและหัวเข่าก่อนเล่น ระวังข้อเท้าพลิกและการชนกันใต้แป้น ดื่มน้ำระหว่างพัก</p>
+        </div>
+
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1519861531473-9200262188bf?q=70&w=600&auto=format&fit=crop" alt="วอลเลย์บอล (ภาพประกอบ)">
+          <h3>วอลเลย์บอล<span class="sport-name-en">Volleyball</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> 6 คนต่อทีม ตีบอลข้ามเน็ตด้วยมือ โดยแตะบอลได้สูงสุด 3 ครั้งต่อการส่งข้ามหนึ่งครั้ง ให้บอลตกพื้นฝั่งคู่แข่ง</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> แตะเกิน 3 ครั้งหรือผู้เล่นคนเดียวแตะ 2 ครั้งติดเป็นการเสียแต้ม เกมนับ 25 แต้ม ชนะ 3 เซ็ตจาก 5 เซ็ต เสิร์ฟเหยียบเส้นท้ายสนามเป็นการเสีย</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ลูกวอลเลย์บอล เน็ตและเสา รองเท้ากีฬา และผ้าป้องกันเข่า</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> ฝึกการตอบสนองเร็ว พลังกระโดด การทรงตัว และความสามัคคีของทีม</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> อบอุ่นไหล่ ข้อนิ้ว และเข่าก่อนเล่น ระวังนิ้วชี้จากการตีบอลผิดจุด และอย่าดำน้ำโดยไม่มีพื้นที่เพียงพอ</p>
+        </div>
+
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?q=70&w=600&auto=format&fit=crop" alt="เซปักตะกร้อ (ภาพประกอบ)">
+          <h3>เซปักตะกร้อ<span class="sport-name-en">Sepak Takraw</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> 3 คนต่อทีม (แบบเรกู) ใช้เท้า เข่า หัว และไหล่ ส่งลูกตะกร้อข้ามเน็ต โดยห้ามใช้มือ กีฬาประจำชาติที่คนไทยถนัดมาก</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> แตะบอลได้สูงสุด 3 ครั้งต่อการส่งข้าม 1 ครั้ง เซ็ตนับ 21 แต้ม ชนะ 2 จาก 3 เซ็ต ห้ามแตะเน็ตหรือเหยียบเข้าไปในเขตคู่แข่ง</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ลูกตะกร้อ เน็ตและเสา สนาม และรองเท้ากีฬา</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> พัฒนาความยืดหยุ่น พลังกระโดด ความคล่องตัว และทักษะการควบคุมเท้า</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> ยืดเหยียดร่างกายให้พร้อมทุกครั้ง ระวังเอ็นข้อเท้าพลิกและการกระโดดโหม่ง ควรเล่นในพื้นที่พื้นไม่แข็งเกินไป</p>
+        </div>
+
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=70&w=600&auto=format&fit=crop" alt="แฮนด์บอล (ภาพประกอบ)">
+          <h3>แฮนด์บอล<span class="sport-name-en">Handball</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> 7 คนต่อทีม (รวมผู้รักษาประตู) ใช้มือส่งและเลี้ยงบอล แล้วยิงเข้าประตูคู่แข่ง เป็นกีฬาที่ผสมความเร็วของฟุตซอลกับการยิงของบาสเกตบอล</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> ถือบอลนิ่งได้ไม่เกิน 3 วินาที เดินได้สูงสุด 3 ก้าวก่อนเลี้ยงบอล เวลาแข่ง 2 ช่วง ช่วงละ 30 นาที ห้ามเข้าเขตผู้รักษาประตู</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ลูกแฮนด์บอล ประตู สนามในร่ม รองเท้าพื้นเรียบ และเสื้อชุดกีฬา</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> พัฒนาความเร็ว ความแข็งแรง ประสาทสัมผัส และการเผาผลาญพลังงานสูงเพราะวิ่งตลอดเกม</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> เป็นกีฬาที่มีการปะทะสูง ต้องอบอุ่นร่างกายมากเป็นพิเศษ ระวังการบาดเจ็บที่ไหล่และข้อเท้า และเรียนรู้กติกาเพื่อลดการฟาวล์</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="racket">
+      <h2 class="category-title">🏸 กีฬาใช้ไม้</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=70&w=600&auto=format&fit=crop" alt="แบดมินตัน (ภาพประกอบ)">
+          <h3>แบดมินตัน<span class="sport-name-en">Badminton</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> เล่นแบบเดี่ยวหรือคู่ ใช้ไม้แบดตีลูกขนไก่ข้ามเน็ตให้ลงในกรอบสนามฝ่ายตรงข้าม โดยคู่แข่งตีตอบกลับไม่ให้ลูกตกพื้น</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> นับแต้มแบบ rally point เกมละ 21 แต้ม ชนะ 2 เกมจาก 3 เกม การเสิร์ฟต้องตีลูกต่ำกว่าระดับเอว และห้ามตีลูกขึ้นโดนเน็ตหรือตัวผู้เล่น</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ไม้แบดมินตัน ลูกขนไก่ เน็ต รองเท้าพื้นยาง และเสื้อชุดกีฬา</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> เพิ่มความคล่องตัว ระบบหายใจ ประสาทสัมผัสตา-มือ และเป็นการออกกำลังกายทั้งร่างกาย</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> อบอุ่นข้อมือ ไหล่ และข้อเท้าก่อนเล่น สวมรองเท้าที่รองรับการเปลี่ยนทิศทางเร็ว ๆ เพื่อป้องกันการลื่นล้ม</p>
+        </div>
+
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1554068865-24cecd4e34b8?q=70&w=600&auto=format&fit=crop" alt="ปิงปอง (ภาพประกอบ)">
+          <h3>ปิงปอง<span class="sport-name-en">Table Tennis</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> เล่นแบบเดี่ยวหรือคู่ ใช้ไม้ตีลูกข้ามเน็ตบนโต๊ะ ให้ลูกเด้งในฝั่งคู่แข่ง 1 ครั้ง โดยคู่แข่งต้องตีตอบกลับก่อนลูกเด้ง 2 ครั้ง</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> เกมนับ 11 แต้ม ชนะ 3-4 เกมตามรูปแบบการแข่ง เสิร์ฟสลับกันทุก 2 แต้ม เสิร์ฟต้องโยนลูกขึ้นจากฝ่ามือเปล่า และห้ามแตะโต๊ะด้วยมือที่ไม่ถือไม้</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ไม้ปิงปอง ลูกปิงปอง โต๊ะพร้อมเน็ต และรองเท้ากีฬา</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> ฝึกสมาธิ สายตา ประสาทสัมผัส ความคล่องตัวของข้อมือ เหมาะกับทุกวัยและใช้พื้นที่น้อย</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> เป็นกีฬาแรงกระแทกต่ำ แต่ควรอบอุ่นข้อมือ เอว และเข่า ระวังพื้นลื่น และเว้นที่ว่างรอบโต๊ะให้พอสำหรับการเคลื่อนไหว</p>
+        </div>
+
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?q=70&w=600&auto=format&fit=crop" alt="เทนนิส (ภาพประกอบ)">
+          <h3>เทนนิส<span class="sport-name-en">Tennis</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> เล่นแบบเดี่ยวหรือคู่ ใช้ไม้เทนนิสตีลูกข้ามเน็ตลงในกรอบสนามฝ่ายตรงข้าม เริ่มแต้มด้วยการเสิร์ฟจากหลังเส้น</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> นับแต้ม 15-30-40 แล้วชนะเกม (game) เกมสะสมเป็นเซ็ต ลูกออกนอกเส้นเป็นการเสียแต้ม เสิร์ฟพลาด 2 ครั้งติด (double fault) เสียแต้มทันที</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ไม้เทนนิส ลูกเทนนิส เน็ต สนามเทนนิส และรองเท้ากีฬา</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> เสริมความแข็งแรงทั้งร่างกาย ความอดทน การตัดสินใจเร็ว และการควบคุมร่างกาย</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> อบอุ่นแขนและไหล่ก่อนเล่นเพื่อป้องกัน "เทนนิสศอก" เลือกไม้ที่เหมาะกับระดับ และดื่มน้ำบ่อย ๆ หากเล่นกลางแจ้ง</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="combat">
+      <h2 class="category-title">🥋 ศิลปะการต่อสู้</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1522858547137-f1dcec554f55?q=70&w=600&auto=format&fit=crop" alt="เทควันโด (ภาพประกอบ)">
+          <h3>เทควันโด<span class="sport-name-en">Taekwondo</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> ศิลปะการต่อสู้ป้องกันตัวจากเกาหลี เน้นการเตะ การหมัด และท่ารำ (poomsae) สามารถฝึกเพื่อสุขภาพหรือแข่งขันแบบมีคู่ต่อสู้</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> การแข่งแบบจับคู่แบ่ง 3 ยก ยกละ 2 นาที ได้แต้มจากการเตะหรือหมัดเข้าเป้า ห้ามโจมตีท้ายศีรษะหรือใต้เข็มขัด ฟาวล์จะถูกหักแต้ม</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ชุดฝึก (ด๊อบ๊อค) เข็มขัดระดับสี และชุดป้องกัน ได้แก่ สนับแข้ง สนับแขน เสื้อคลุมลำตัว และหมวกฟัน</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> สร้างวินัย ความมั่นใจ สมาธิ ความยืดหยุ่น และทักษะการป้องกันตัว</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> สวมชุดป้องกันครบทุกครั้งที่แข่งหรือซ้อมจับคู่ ฝึกกับครูที่มีใบรับรอง และยืดเหยียดร่างกายให้พร้อมเสมอ</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="fitness">
+      <h2 class="category-title">💃 ฟิตเนสและการเต้น</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=70&w=600&auto=format&fit=crop" alt="เต้นแอโรบิก (ภาพประกอบ)">
+          <h3>เต้นแอโรบิก<span class="sport-name-en">Aerobics Dance</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> เต้นตามจังหวะเพลงพร้อมครูผู้สอนหน้าลาน ท่าเต้นเป็นลำดับง่ายไปยาก เล่นต่อเนื่องประมาณ 45-60 นาที</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> ไม่มีกติกาแข่งขัน เลือกระดับความยากของท่าเต้นให้เหมาะกับสมรรถภาพของตัวเอง เต้นตามจังหวะที่ทำได้ ไม่ต้องแข่งกับคนอื่น</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> รองเท้ากีฬา เสื้อผ้าระบายอากาศ ลำโพงเพลง ผ้าเช็ดเหงื่อ และน้ำดื่ม</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> เสริมการทำงานของหัวใจและปอด เผาผลาญไขมัน ลดความเครียด สนุกเป็นกลุ่ม เหมาะสำหรับทุกวัย</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> อย่าเต้นหักโหมในช่วงแรก ดื่มน้ำเป็นระยะ และหยุดพักทันทีหากรู้สึกเวียนหัว ใจสั่น หรือเหนื่อยผิดปกติ</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="water">
+      <h2 class="category-title">🏊 กีฬาในน้ำ</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1530549387789-4c1017266635?q=70&w=600&auto=format&fit=crop" alt="ว่ายน้ำ (ภาพประกอบ)">
+          <h3>ว่ายน้ำ<span class="sport-name-en">Swimming</span></h3>
+          <p class="sport-field"><strong>🎯 วิธีเล่นเบื้องต้น:</strong> เคลื่อนไหวร่างกายในน้ำด้วยท่าว่ายหลัก 4 ท่า ได้แก่ ฟรีสไตล์ กบ ผีเสื้อ และกรรเชียง พร้อมฝึกการหายใจและการลอยตัวให้ถูกวิธี</p>
+          <p class="sport-field"><strong>📋 กติกาพื้นฐาน:</strong> ในการแข่ง นักว่ายต้องแตะผนังสระตามท่าที่กำหนด ห้ามเดินบนพื้นสระหรือดึงเชือกทาง ผู้ที่ว่ายถึงผนังก่อนเป็นผู้ชนะ</p>
+          <p class="sport-field"><strong>🎒 อุปกรณ์ที่ใช้:</strong> ชุดว่ายน้ำ แว่นตาว่ายน้ำ หมวกว่ายน้ำ (บางสระกำหนดให้สวม) และผ้าขนหนู</p>
+          <p class="sport-field"><strong>💪 ประโยชน์ของกีฬา:</strong> ออกกำลังทั้งร่างกายแบบไม่กระแทกข้อ เสริมหัวใจและปอด ความฟิตของกล้ามเนื้อทั้งตัว เหมาะทุกวัย</p>
+          <p class="sport-field"><strong>⚠️ ข้อควรระวังและความปลอดภัย:</strong> ห้ามว่ายน้ำคนเดียวโดยไม่มีผู้ดูแล ไม่กินอาหารหนักก่อนว่ายอย่างน้อย 1 ชั่วโมง อยู่ในสระที่มีเจ้าหน้าที่ และอาบน้ำล้างคลอรีนหลังว่าย</p>
+        </div>
+      </div>
+    </section>
+
+    <p class="note">รูปภาพกีฬาเป็นภาพประกอบเพื่อการเรียนรู้ ไม่ใช่ภาพถ่ายสถานที่จริง · อยากไปเล่นจริง ดูสนามใกล้บ้านได้ที่ <a href="locations.html">หน้าสถานที่ออกกำลังกาย</a></p>
+  </main>
+
+  <footer>
+    <p class="footer-brand">🏃 YALA ACTIVE</p>
+    <p>สุขภาพดี เริ่มต้นได้ที่ตัวคุณ</p>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+    </div>
+    <p class="copyright">© 2026 YALA ACTIVE · จัดทำโดยนักเรียนค่ายสร้างเว็บ จังหวัดยะลา</p>
+  </footer>
+  <button id="top-button" aria-label="กลับขึ้นด้านบน">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

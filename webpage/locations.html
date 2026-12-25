@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ค้นหาสถานที่ออกกำลังกายในจังหวัดยะลา - YALA ACTIVE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <nav aria-label="เมนูหลัก">
+    <a class="brand" href="index.html">🏃 YALA <span>ACTIVE</span></a>
+    <div class="menu">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html" aria-current="page">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#stats">สถิติ</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+      <a class="cta" href="index.html#join">เริ่มต้นเลย</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="page-hero" id="places">
+      <h2>ค้นหาสถานที่ออกกำลังกายในจังหวัดยะลา</h2>
+      <p class="subtitle">รวมสถานที่จริง 29 แห่งในจังหวัดยะลา แยกตาม 15 ประเภทกีฬา ข้อมูลจากเว็บไซต์ทางการและแหล่งอ้างอิง พร้อมแผนที่ตำแหน่งจริงทุกแห่ง</p>
+      <div class="filter-bar">
+        <input id="search-input" type="text" aria-label="ช่องค้นหาสถานที่" placeholder="🔍 ค้นหาชื่อสถานที่ เช่น สวนขวัญเมือง เบตง สวนน้ำ">
+        <div class="filter-chips">
+          <button class="chip active" data-filter="all">ทั้งหมด</button>
+          <button class="chip" data-filter="park">🌳 สวนสาธารณะ (Public Park)</button>
+          <button class="chip" data-filter="stadium">🏟️ สนามกีฬา (Stadium)</button>
+          <button class="chip" data-filter="football">⚽ สนามฟุตบอล (Football Field)</button>
+          <button class="chip" data-filter="badminton">🏸 สนามแบตมินตัน (Badminton)</button>
+          <button class="chip" data-filter="outdoor">💪 กลางแจ้ง</button>
+          <button class="chip" data-filter="pool">🏊 สระว่ายน้ำ (Swimming Pool)</button>
+          <button class="chip" data-filter="futsal">🥅 ฟุตซอล (Futsal)</button>
+          <button class="chip" data-filter="basketball">🏀 บาสเกตบอล (Basketball)</button>
+          <button class="chip" data-filter="volleyball">🏐 วอลเลย์บอล (Volleyball)</button>
+          <button class="chip" data-filter="pingpong">🏓 ปิงปอง</button>
+          <button class="chip" data-filter="tennis">🎾 เทนนิส (Tennis)</button>
+          <button class="chip" data-filter="takraw">🤸 เซปักตะกร้อ (Sepak Takraw)</button>
+          <button class="chip" data-filter="handball">🤾 แฮนด์บอล (Handball)</button>
+          <button class="chip" data-filter="taekwondo">🥋 เทควันโด (Taekwondo)</button>
+          <button class="chip" data-filter="aerobics">💃 เต้นแอโรบิก (Aerobics)</button>
+        </div>
+      </div>
+      <p id="no-result" hidden>😕 ไม่พบสถานที่ที่ค้นหา ลองพิมพ์คำอื่น หรือเลือกประเภทอื่นดูนะ</p>
+      <a class="btn-ghost back-home" href="index.html">🏠 กลับหน้าหลัก</a>
+    </section>
+
+    <section class="category" data-category="park">
+      <h2 class="category-title">🌳 สวนสาธารณะ (Public Park)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/suan-kwan-mueang.jpg" alt="ภาพถ่ายจริง: สวนขวัญเมือง (พรุบาโกย)" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🌳</div>
+          <h3>สวนขวัญเมือง (พรุบาโกย)</h3>
+          <p class="place-address">📍 ที่อยู่: เขตเทศบาล 1 ใกล้ศาลหลักเมืองยะลา อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>สวนสาธารณะขนาดใหญ่ของเทศบาลนครยะลา ประมาณ 207 ไร่ มีทะเลสาบกลางสวน ทางเดินร่มรื่นสำหรับวิ่ง เดินเล่น รอบสวนราว 2.5 กิโลเมตร มีสวนกีฬา สนามแข่งขันนกเขาชวาเสียง และสนามเด็กเล่น</p>
+          <p class="place-info">🕒 เปิดทุกวัน 05:00-21:00 · ไม่มีค่าเข้าชม</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สวนขวัญเมืองยะลา" src="https://maps.google.com/maps?q=สวนขวัญเมือง+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สวนขวัญเมือง+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/suan-chang-phueak.jpg" alt="ภาพถ่ายจริง: สวนสนามช้างเผือก (สนามโรงพิธีช้างเผือก)" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🌳</div>
+          <h3>สวนสนามช้างเผือก (สนามโรงพิธีช้างเผือก)</h3>
+          <p class="place-address">📍 ที่อยู่: ถนนพิพิธภักดี ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>สวนสาธารณะที่เป็นที่ประดิษฐานพระบรมรูปรัชกาลที่ 5 ภายในมีศาลากลางน้ำ สนามเทนนิส สนามแบดมินตัน สระว่ายน้ำสำหรับเด็ก และสนามเด็กเล่น เหมาะสำหรับพักผ่อนและออกกำลังกาย</p>
+          <p class="place-info">🕒 เปิดทุกวัน 06:00-20:00 · ฟรี</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สวนสนามช้างเผือก" src="https://maps.google.com/maps?q=สวนสนามช้างเผือก+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สวนสนามช้างเผือก+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="stadium">
+      <h2 class="category-title">🏟️ สนามกีฬา (Stadium)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/sanam-jangwat-yala.jpg" alt="ภาพถ่ายจริง: สนามกีฬาจังหวัดยะลา (สนามกีฬากลางยะลา)" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏟️</div>
+          <h3>สนามกีฬาจังหวัดยะลา (สนามกีฬากลางยะลา)</h3>
+          <p class="place-address">📍 ที่อยู่: ตัวเมืองยะลา อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>สนามกีฬากลางจังหวัด มีลู่วิ่งและสนามฟุตบอล เคยใช้เป็นรังเหย้าของสโมสรฟุตบอลยะลา ซิตี้ ในไทยลีก 3</p>
+          <p class="place-info">🕒 เปิดทุกวัน 05:00-21:00 · ฟรี</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สนามกีฬาจังหวัดยะลา" src="https://maps.google.com/maps?q=สนามกีฬาจังหวัดยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สนามกีฬาจังหวัดยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/sanam-betong.jpg" alt="ภาพถ่ายจริง: สนามกีฬาเทศบาลเมืองเบตง (สนามกีฬากลางหุบเขา)" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏟️</div>
+          <h3>สนามกีฬาเทศบาลเมืองเบตง (สนามกีฬากลางหุบเขา)</h3>
+          <p class="place-address">📍 ที่อยู่: 335 ถนนสุขยางค์ ตำบลเบตง อำเภอเบตง จังหวัดยะลา 95110</p>
+          <p>สนามกีฬากลางหุบเขา พื้นที่ประมาณ 120 ไร่ ล้อมรอบด้วยธรรมชาติ อากาศเย็นทั้งเช้าและเย็น ชาวเบตงนิยมไปเดินเล่น ปั่นจักรยาน วิ่งรอบสนาม และเตะบอล โทร 0-7323-1214</p>
+          <p class="place-info">🕒 ⚠️ เวลาเปิด-ปิดโปรดตรวจสอบ · ฟรี</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สนามกีฬาเทศบาลเมืองเบตง" src="https://maps.google.com/maps?q=สนามกีฬาเทศบาลเมืองเบตง&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สนามกีฬาเทศบาลเมืองเบตง">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/tnsu-yala.jpg" alt="ภาพถ่ายจริง: มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏟️</div>
+          <h3>มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา</h3>
+          <p class="place-address">📍 ที่อยู่: 129 ถนนเทศบาล 3 ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>วิทยาเขตด้านการกีฬาของมหาวิทยาลัยการกีฬาแห่งชาติ มีสนามและสิ่งอำนวยความสะดวกด้านกีฬา โทร 073-212899</p>
+          <p class="place-info">🕒 ⚠️ เวลาใช้สนามโปรดติดต่อล่วงหน้า · ⚠️ ค่าใช้จ่ายโปรดตรวจสอบ</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา" src="https://maps.google.com/maps?q=มหาวิทยาลัยการกีฬาแห่งชาติ+วิทยาเขตยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=มหาวิทยาลัยการกีฬาแห่งชาติ+วิทยาเขตยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="football">
+      <h2 class="category-title">⚽ สนามฟุตบอล (Football Field)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/sanam-ban-charu.jpg" alt="ภาพถ่ายจริง: สนามกีฬาเทศบาลนครยะลา (บ้านจารู)" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">⚽</div>
+          <h3>สนามกีฬาเทศบาลนครยะลา (บ้านจารู)</h3>
+          <p class="place-address">📍 ที่อยู่: บ้านจารู อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>สนามกีฬาอเนกประสงค์ของเทศบาลนครยะลา มีลู่วิ่งและสนามหญ้า ความจุ 3,000 ที่นั่ง ปัจจุบันใช้แข่งขันฟุตบอลเป็นส่วนใหญ่ เคยเป็นรังเหย้าของสโมสรฟุตบอลจังหวัดยะลา</p>
+          <p class="place-info">🕒 ⚠️ เวลาเปิด-ปิดโปรดตรวจสอบกับเทศบาลนครยะลา 073-223666</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สนามกีฬาเทศบาลนครยะลา บ้านจารู" src="https://maps.google.com/maps?q=สนามกีฬาเทศบาลนครยะลา+บ้านจารู&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สนามกีฬาเทศบาลนครยะลา+บ้านจารู">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="badminton">
+      <h2 class="category-title">🏸 สนามแบตมินตัน (Badminton)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/badminton-chang-phueak.jpg" alt="ภาพถ่ายจริง: สนามแบดมินตัน สวนสนามช้างเผือก" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏸</div>
+          <h3>สนามแบดมินตัน สวนสนามช้างเผือก</h3>
+          <p class="place-address">📍 ที่อยู่: ถนนพิพิธภักดี ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>สนามแบดมินตันภายในสวนสาธารณะสนามช้างเผือก ใกล้ศาลากลางน้ำและสนามเทนนิส เล่นได้ทุกวันตามเวลาเปิดของสวน</p>
+          <p class="place-info">🕒 เปิดทุกวัน 06:00-20:00 · ⚠️ ค่าจองสนามโปรดตรวจสอบ</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สวนสนามช้างเผือก" src="https://maps.google.com/maps?q=สวนสนามช้างเผือก+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สวนสนามช้างเผือก+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/badminton-thetsaban.jpg" alt="ภาพถ่ายจริง: สนามแบดมินตันเทศบาลนครยะลา" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏸</div>
+          <h3>สนามแบดมินตันเทศบาลนครยะลา</h3>
+          <p class="place-address">📍 ที่อยู่: เขตเทศบาลนครยะลา จังหวัดยะลา 95000</p>
+          <p>สนามแบดมินตันของเทศบาลนครยะลา ได้รับคะแนนรีวิวเฉลี่ย 5 ดาว ตำแหน่งที่ตั้งแน่นอนโปรดดูจากแผนที่ประกอบ</p>
+          <p class="place-info">🕒 ⚠️ เวลาเปิด-ปิดโปรดตรวจสอบ · ⚠️ ค่าใช้จ่ายโปรดตรวจสอบ</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สนามแบดมินตันเทศบาลนครยะลา" src="https://maps.google.com/maps?q=สนามแบดมินตันเทศบาลนครยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สนามแบดมินตันเทศบาลนครยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="outdoor">
+      <h2 class="category-title">💪 สถานที่ออกกำลังกายกลางแจ้ง (Outdoor Fitness)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/sun-yot-chon.jpg" alt="ภาพถ่ายจริง: ศูนย์เยาวชนเทศบาลนครยะลา" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">💪</div>
+          <h3>ศูนย์เยาวชนเทศบาลนครยะลา</h3>
+          <p class="place-address">📍 ที่อยู่: 160 ถนนสิริราช ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา 95000</p>
+          <p>สวนสาธารณะและศูนย์กิจกรรมเยาวชนของเทศบาลนครยะลา พื้นที่เปิดโล่งสำหรับออกกำลังกายตอนเช้า วิ่ง เดิน และแอโรบิกตอนเย็น โทร 073-211686</p>
+          <p class="place-info">🕒 เปิดทุกวันตลอด 24 ชั่วโมง · ฟรี</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่ศูนย์เยาวชนเทศบาลนครยะลา" src="https://maps.google.com/maps?q=ศูนย์เยาวชนเทศบาลนครยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=ศูนย์เยาวชนเทศบาลนครยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/suan-ming-mueang.jpg" alt="ภาพถ่ายจริง: สวนมิ่งเมือง 1-4 (บาโร๊ะบารู)" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">💪</div>
+          <h3>สวนมิ่งเมือง 1-4 (บาโร๊ะบารู)</h3>
+          <p class="place-address">📍 ที่อยู่: ริมถนนเลี่ยงเมือง (แบเมาะพัฒนา) เขตเทศบาลนครยะลา อำเภอเมืองยะลา</p>
+          <p>แนวสวนสาธารณะยาวประมาณ 2.5 กิโลเมตร ประกอบด้วยสวนมิ่งเมือง 1-4 เหมาะสำหรับเดินเล่น วิ่ง และปั่นจักรยานริมทาง</p>
+          <p class="place-info">🕒 ใช้พื้นที่ได้ทุกวัน · ฟรี</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สวนมิ่งเมืองยะลา" src="https://maps.google.com/maps?q=สวนมิ่งเมือง+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สวนมิ่งเมือง+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="pool">
+      <h2 class="category-title">🏊 สระว่ายน้ำ (Swimming Pool)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/suan-nam.jpg" alt="ภาพถ่ายจริง: สวนน้ำเทศบาลนครยะลา" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏊</div>
+          <h3>สวนน้ำเทศบาลนครยะลา</h3>
+          <p class="place-address">📍 ที่อยู่: ถนนสุขยางค์ ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา (แถวสวนสนามช้างเผือก)</p>
+          <p>สระว่ายน้ำสำหรับเด็กและเยาวชนของเทศบาลนครยะลา แบ่งสระตามระดับความลึก มีเจ้าหน้าที่ดูแล เปิด 2 รอบ วันอังคาร-อาทิตย์ หยุดวันจันทร์ โทร 073-223666</p>
+          <p class="place-info">🕒 อ.-อา. 10:30-12:00 และ 14:00-18:00 หยุดจันทร์ · ⚠️ สถานะการเปิดบริการโปรดตรวจสอบก่อนไป</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สวนน้ำเทศบาลนครยะลา" src="https://maps.google.com/maps?q=สวนน้ำเทศบาลนครยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สวนน้ำเทศบาลนครยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/sorn-dek-chang-phueak.jpg" alt="ภาพถ่ายจริง: สระว่ายน้ำเด็ก สนามช้างเผือก" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏊</div>
+          <h3>สระว่ายน้ำเด็ก สนามช้างเผือก</h3>
+          <p class="place-address">📍 ที่อยู่: ในสวนสนามช้างเผือก ถนนพิพิธภักดี ตำบลสะเตง อำเภอเมืองยะลา</p>
+          <p>สระว่ายน้ำสำหรับเด็กภายในสวนสนามช้างเผือก ผู้ปกครองนิยมพาเด็กมาเล่นน้ำและหัดว่ายน้ำ</p>
+          <p class="place-info">🕒 ตามเวลาเปิดของสวน 06:00-20:00 · ⚠️ รอบบริการโปรดตรวจสอบก่อนไป</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สระว่ายน้ำเด็กสนามช้างเผือก" src="https://maps.google.com/maps?q=สระว่ายน้ำเด็ก+สนามช้างเผือก+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สระว่ายน้ำเด็ก+สนามช้างเผือก+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/kd-fitness.jpg" alt="ภาพถ่ายจริง: KD Fitness &amp; Swimming Pool" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏊</div>
+          <h3>KD Fitness &amp; Swimming Pool</h3>
+          <p class="place-address">📍 ที่อยู่: 42 ถนนคูหามุข ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>ฟิตเนสครบวงจรกลางใจเมืองยะลา มีสระว่ายน้ำระบบน้ำเกลือ คลาสออกกำลังกาย ซาวน่า และจากุซซี่ เปิดทุกวัน 06:00-22:00 โทร 061-190-8979</p>
+          <p class="place-info">🕒 ทุกวัน 06:00-22:00 · มีค่าใช้จ่าย (รายวัน/รายเดือน)</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่ KD Fitness ยะลา" src="https://maps.google.com/maps?q=KD+Fitness+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=KD+Fitness+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="futsal">
+      <h2 class="category-title">🥅 ฟุตซอล (Futsal)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/greenfield.jpg" alt="ภาพถ่ายจริง: สนามฟุตซอลหญ้าเทียม กรีนฟิลด์ มลายูบางกอก" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🥅</div>
+          <h3>สนามฟุตซอลหญ้าเทียม กรีนฟิลด์ มลายูบางกอก</h3>
+          <p class="place-address">📍 ที่อยู่: บ้านมาลายูบางกอก ตำบลสะเตงนอก อำเภอเมืองยะลา จังหวัดยะลา (ตำแหน่งแน่นอนโปรดดูแผนที่)</p>
+          <p>สนามฟุตซอลหญ้าเทียม คะแนนรีวิวเฉลี่ย 4.2 จาก 124 รีวิว มีห้องละหมาดบริการ โทร 086-460-0649</p>
+          <p class="place-info">🕒 ⚠️ เวลาเปิด-ปิดโปรดตรวจสอบ · มีค่าจองสนาม</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สนามฟุตซอล มลายูบางกอก" src="https://maps.google.com/maps?q=สนามฟุตซอล+มลายูบางกอก+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สนามฟุตซอล+มลายูบางกอก+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/cn-yala-stadium.jpg" alt="ภาพถ่ายจริง: CN Yala Stadium" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🥅</div>
+          <h3>CN Yala Stadium</h3>
+          <p class="place-address">📍 ที่อยู่: 107/14 หมู่ 12 ซอยบาเฆ็ง ตำบลสะเตงนอก อำเภอเมือง จังหวัดยะลา 95000</p>
+          <p>สนามฟุตซอลในตัวเมืองยะลา เปิดให้บริการและรับจองสนาม โทร 098-079-2964</p>
+          <p class="place-info">🕒 ⚠️ เวลาเปิด-ปิดโปรดตรวจสอบ · มีค่าจองสนาม</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่ CN Yala Stadium" src="https://maps.google.com/maps?q=CN+Yala+Stadium&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=CN+Yala+Stadium+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/futsal-betong.jpg" alt="ภาพถ่ายจริง: สนามฟุตซอลในร่ม เทศบาลเมืองเบตง" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🥅</div>
+          <h3>สนามฟุตซอลในร่ม เทศบาลเมืองเบตง</h3>
+          <p class="place-address">📍 ที่อยู่: สวนสาธารณะเทศบาลเมืองเบตง (ใกล้สนามยิงปืน) 335 ถนนสุขยางค์ ตำบลเบตง อำเภอเบตง 95110</p>
+          <p>สนามฟุตซอลในร่มแห่งแรกของเบตง เปิดปี 2569 พื้นที่ออกกำลังกายแห่งใหม่ของชาวเบตง โทร 0-7323-1214</p>
+          <p class="place-info">🕒 ⚠️ เพิ่งเปิดใหม่ เวลาโปรดตรวจสอบก่อนไป · ⚠️ ค่าใช้จ่ายโปรดตรวจสอบ</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สนามฟุตซอลในร่มเบตง" src="https://maps.google.com/maps?q=สนามฟุตซอล+เบตง&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สนามฟุตซอล+เบตง">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="basketball">
+      <h2 class="category-title">🏀 บาสเกตบอล (Basketball)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/basketball-suan-kwan.jpg" alt="ภาพถ่ายจริง: อาคารอเนกประสงค์ สวนขวัญเมือง" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏀</div>
+          <h3>อาคารอเนกประสงค์ สวนขวัญเมือง</h3>
+          <p class="place-address">📍 ที่อยู่: สวนขวัญเมือง เขตเทศบาล 1 ใกล้ศาลหลักเมืองยะลา อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>อาคารอเนกประสงค์ของเทศบาลนครยะลา เคยใช้จัดการแข่งขันบาสเกตบอลอาวุโสแห่งชาติ "นิบงเกมส์" และบาสเกตบอลเยาวชน "ยะลาเกมส์" โทร 073-223666</p>
+          <p class="place-info">🕒 ⚠️ เวลาและค่าจองสนามโปรดตรวจสอบกับเทศบาล</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สวนขวัญเมืองยะลา" src="https://maps.google.com/maps?q=สวนขวัญเมือง+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สวนขวัญเมือง+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/basketball-tnsu.jpg" alt="ภาพถ่ายจริง: โรงยิมเอนกประสงค์ (บาสเกตบอล) มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏀</div>
+          <h3>โรงยิมเอนกประสงค์ (บาสเกตบอล) มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา</h3>
+          <p class="place-address">📍 ที่อยู่: 129 ถนนเทศบาล 3 ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>โรงยิมบาสเกตบอลในรั้วมหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา โทร 073-212899</p>
+          <p class="place-info">🕒 ⚠️ การใช้สนามโปรดติดต่อล่วงหน้า</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา" src="https://maps.google.com/maps?q=มหาวิทยาลัยการกีฬาแห่งชาติ+วิทยาเขตยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=มหาวิทยาลัยการกีฬาแห่งชาติ+วิทยาเขตยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="volleyball">
+      <h2 class="category-title">🏐 วอลเลย์บอล (Volleyball)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/volleyball-chang-phueak.jpg" alt="ภาพถ่ายจริง: อาคารพระเศวตฯ สนามโรงพิธีช้างเผือก" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏐</div>
+          <h3>อาคารพระเศวตฯ สนามโรงพิธีช้างเผือก</h3>
+          <p class="place-address">📍 ที่อยู่: สวนสนามช้างเผือก ถนนพิพิธภักดี ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>ใช้เป็นสนามแข่งขันวอลเลย์บอล "ยะลาเกมส์" กีฬาเยาวชนแห่งชาติ รอบคัดเลือกภาค 4 พื้นที่สวนยังมีสนามวอลเลย์บอลกลางแจ้ง โทร 073-223666</p>
+          <p class="place-info">🕒 สวนเปิด 06:00-20:00 · ⚠️ การใช้ในร่มโปรดตรวจสอบ</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สวนสนามช้างเผือก" src="https://maps.google.com/maps?q=สวนสนามช้างเผือก+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สวนสนามช้างเผือก+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/volleyball-tnsu.jpg" alt="ภาพถ่ายจริง: โรงยิมเอนกประสงค์ (วอลเลย์บอล) มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏐</div>
+          <h3>โรงยิมเอนกประสงค์ (วอลเลย์บอล) มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา</h3>
+          <p class="place-address">📍 ที่อยู่: 129 ถนนเทศบาล 3 ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>โรงยิมวอลเลย์บอลในรั้วมหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา โทร 073-212899</p>
+          <p class="place-info">🕒 ⚠️ การใช้สนามโปรดติดต่อล่วงหน้า</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา" src="https://maps.google.com/maps?q=มหาวิทยาลัยการกีฬาแห่งชาติ+วิทยาเขตยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=มหาวิทยาลัยการกีฬาแห่งชาติ+วิทยาเขตยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="pingpong">
+      <h2 class="category-title">🏓 ปิงปอง (Table Tennis)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/pingpong-tnsu.jpg" alt="ภาพถ่ายจริง: ห้องเรียนเทเบิลเทนนิส มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🏓</div>
+          <h3>ห้องเรียนเทเบิลเทนนิส มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา</h3>
+          <p class="place-address">📍 ที่อยู่: 129 ถนนเทศบาล 3 ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>ห้องเรียนเทเบิลเทนนิส (ปิงปอง) ในรั้วมหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา โทร 073-212899</p>
+          <p class="place-info">🕒 ⚠️ การใช้บริการโปรดติดต่อล่วงหน้า</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา" src="https://maps.google.com/maps?q=มหาวิทยาลัยการกีฬาแห่งชาติ+วิทยาเขตยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=มหาวิทยาลัยการกีฬาแห่งชาติ+วิทยาเขตยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="tennis">
+      <h2 class="category-title">🎾 เทนนิส (Tennis)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/tennis-chang-phueak.jpg" alt="ภาพถ่ายจริง: สนามเทนนิส สวนสนามช้างเผือก" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🎾</div>
+          <h3>สนามเทนนิส สวนสนามช้างเผือก</h3>
+          <p class="place-address">📍 ที่อยู่: สวนสนามช้างเผือก ถนนพิพิธภักดี ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>สนามเทนนิสภายในสวนสาธารณะสนามช้างเผือก ดูแลโดยเทศบาลนครยะลา โทร 073-223666</p>
+          <p class="place-info">🕒 เปิดทุกวัน 06:00-20:00 · ⚠️ ค่าจองสนามโปรดตรวจสอบ</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สวนสนามช้างเผือก" src="https://maps.google.com/maps?q=สวนสนามช้างเผือก+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สวนสนามช้างเผือก+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/tennis-tnsu.jpg" alt="ภาพถ่ายจริง: สนามเทนนิส มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🎾</div>
+          <h3>สนามเทนนิส มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา</h3>
+          <p class="place-address">📍 ที่อยู่: 129 ถนนเทศบาล 3 ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>สนามเทนนิสในรั้วมหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา โทร 073-212899</p>
+          <p class="place-info">🕒 ⚠️ การใช้สนามโปรดติดต่อล่วงหน้า</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่มหาวิทยาลัยการกีฬาแห่งชาติ วิทยาเขตยะลา" src="https://maps.google.com/maps?q=มหาวิทยาลัยการกีฬาแห่งชาติ+วิทยาเขตยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=มหาวิทยาลัยการกีฬาแห่งชาติ+วิทยาเขตยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="takraw">
+      <h2 class="category-title">🤸 เซปักตะกร้อ (Sepak Takraw)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/lan-ban-boeseng.jpg" alt="ภาพถ่ายจริง: ลานกีฬาบ้านบือเส้ง (โรงเรียนบ้านบือเส้ง)" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🤸</div>
+          <h3>ลานกีฬาบ้านบือเส้ง (โรงเรียนบ้านบือเส้ง)</h3>
+          <p class="place-address">📍 ที่อยู่: หมู่ 1 ตำบลสะเตงนอก อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>ลานเอนกประสงค์ขนาด 25x35 เมตร ใช้แข่งขันตะกร้อ ฟุตซอล และวอลเลย์บอล (ข้อมูลสำรวจของเทศบาลเมืองสะเตงนอก ปี 2564)</p>
+          <p class="place-info">🕒 08:00-18:00 · ⚠️ โปรดติดต่อโรงเรียนก่อนเข้าใช้</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่โรงเรียนบ้านบือเส้ง" src="https://maps.google.com/maps?q=โรงเรียนบ้านบือเส้ง+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=โรงเรียนบ้านบือเส้ง+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="handball">
+      <h2 class="category-title">🤾 แฮนด์บอล (Handball)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/samakom-ki-la.jpg" alt="ภาพถ่ายจริง: สมาคมกีฬาแห่งจังหวัดยะลา (สอบถามสนามแฮนด์บอล)" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🤾</div>
+          <h3>สมาคมกีฬาแห่งจังหวัดยะลา (สอบถามสนามแฮนด์บอล)</h3>
+          <p class="place-address">📍 ที่อยู่: 129/2 ถนนเทศบาล 4 ตำบลสะเตง อำเภอเมือง จังหวัดยะลา 95000</p>
+          <p>ยังไม่พบสนามแฮนด์บอลเฉพาะในจังหวัดยะลา ผู้สนใจเล่นหรือตั้งทีม โปรดติดต่อสมาคมกีฬาแห่งจังหวัดยะลา หน่วยงานดูแลกีฬาทุกประเภทในจังหวัด โทร 073-222-762</p>
+          <p class="place-info">🕒 ช่วงเวลาทำการ ⚠️ โปรดโทรสอบถามก่อน</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่สมาคมกีฬาแห่งจังหวัดยะลา" src="https://maps.google.com/maps?q=สมาคมกีฬาแห่งจังหวัดยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=สมาคมกีฬาแห่งจังหวัดยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="taekwondo">
+      <h2 class="category-title">🥋 เทควันโด (Taekwondo)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/taekwondo-gym.jpg" alt="ภาพถ่ายจริง: เทควันโดยิมยะลา (Taekwondo Gym Yala)" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🥋</div>
+          <h3>เทควันโดยิมยะลา (Taekwondo Gym Yala)</h3>
+          <p class="place-address">📍 ที่อยู่: ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา 95000 (ตำแหน่งแน่นอนโปรดดูแผนที่)</p>
+          <p>ยิมสอนเทควันโดสำหรับเด็กและเยาวชน โทร 086-295-2331</p>
+          <p class="place-info">🕒 จันทร์-พฤหัส 17:00-20:00, เสาร์-อาทิตย์ 13:00-20:00 หยุดศุกร์ · ⚠️ โปรดโทรตรวจสอบก่อน</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่เทควันโดยิมยะลา" src="https://maps.google.com/maps?q=เทควันโดยิมยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=เทควันโดยิมยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/ncb-taekwondo.jpg" alt="ภาพถ่ายจริง: N.C.B Taekwondo" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">🥋</div>
+          <h3>N.C.B Taekwondo</h3>
+          <p class="place-address">📍 ที่อยู่: 28 ถนนคชเสนีย์ 1 ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา 95000</p>
+          <p>สมาคมสอนเทควันโดในตัวเมืองยะลา ติดต่อครูไผ่ 080-693-0704</p>
+          <p class="place-info">🕒 พุธ-ศุกร์ 17:30-19:00, เสาร์-อาทิตย์ 16:30-18:30 · ⚠️ โปรดโทรตรวจสอบก่อน</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่ N.C.B Taekwondo" src="https://maps.google.com/maps?q=N.C.B+Taekwondo+ยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=N.C.B+Taekwondo+ยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="category" data-category="aerobics">
+      <h2 class="category-title">💃 เต้นแอโรบิก (Aerobics)</h2>
+      <div class="cards">
+        <div class="card">
+          <img class="place-img" src="images/sun-witya-ki-la.jpg" alt="ภาพถ่ายจริง: ศูนย์วิทยาศาสตร์การกีฬาและสุขภาพ เทศบาลเมืองสะเตงนอก" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">💃</div>
+          <h3>ศูนย์วิทยาศาสตร์การกีฬาและสุขภาพ เทศบาลเมืองสะเตงนอก</h3>
+          <p class="place-address">📍 ที่อยู่: ตลาดสดเฉลิมพระเกียรติ หมู่ 4 ตำบลสะเตงนอก อำเภอเมืองยะลา จังหวัดยะลา</p>
+          <p>อาคาร 3 ชั้น พร้อมลานเอนกประสงค์ มีลานแอโรบิก ลานกิจกรรมกีฬาและนันทนาการ และศูนย์ฟิตเนสชั้น 3 โทร 073-202-200</p>
+          <p class="place-info">🕒 06:00-21:00 · ⚠️ ค่าใช้จ่ายโปรดตรวจสอบ</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่ศูนย์วิทยาศาสตร์การกีฬาและสุขภาพ สะเตงนอก" src="https://maps.google.com/maps?q=ศูนย์วิทยาศาสตร์การกีฬาและสุขภาพ+สะเตงนอก&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=ศูนย์วิทยาศาสตร์การกีฬาและสุขภาพ+สะเตงนอก">🗺️ เปิดใน Google Maps</a>
+        </div>
+        <div class="card">
+          <img class="place-img" src="images/sun-yot-chon.jpg" alt="ภาพถ่ายจริง: ศูนย์เยาวชนเทศบาลนครยะลา" loading="lazy" onerror="this.remove()" onload="if(this.nextElementSibling){this.nextElementSibling.remove()}">
+          <div class="icon">💃</div>
+          <h3>ศูนย์เยาวชนเทศบาลนครยะลา</h3>
+          <p class="place-address">📍 ที่อยู่: 160 ถนนสิริราช ตำบลสะเตง อำเภอเมืองยะลา จังหวัดยะลา 95000</p>
+          <p>ลานออกกำลังกายของเทศบาลนครยะลา มีกิจกรรมแอโรบิกในช่วงเย็น วิ่ง เดิน และเล่นยิม โทร 073-211686</p>
+          <p class="place-info">🕒 เปิดทุกวันตลอด 24 ชั่วโมง · ฟรี</p>
+          <iframe class="place-map" loading="lazy" title="แผนที่ศูนย์เยาวชนเทศบาลนครยะลา" src="https://maps.google.com/maps?q=ศูนย์เยาวชนเทศบาลนครยะลา&amp;output=embed"></iframe>
+          <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=ศูนย์เยาวชนเทศบาลนครยะลา">🗺️ เปิดใน Google Maps</a>
+        </div>
+      </div>
+    </section>
+
+    <p class="note">⚠️ ข้อมูลรวบรวมจากเว็บไซต์ทางการของเทศบาลนครยะลา เทศบาลเมืองเบตง และแหล่งอ้างอิงสาธารณะ (ธันวาคม 2569) · การ์ดจะแสดงภาพถ่ายจริงของสถานที่เมื่อมีการเพิ่มไฟล์ภาพ (รายชื่อไฟล์อยู่ที่โฟลเดอร์ webpage/images) · ตำแหน่งจริงดูได้จากแผนที่ในการ์ด · จุดที่ระบุ "โปรดตรวจสอบ" คือข้อมูลที่ยังไม่แน่ใจ โปรดติดต่อสถานที่ก่อนไปใช้บริการ</p>
+  </main>
+
+  <footer>
+    <p class="footer-brand">🏃 YALA ACTIVE</p>
+    <p>สุขภาพดี เริ่มต้นได้ที่ตัวคุณ</p>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+    </div>
+    <p class="copyright">© 2026 YALA ACTIVE · จัดทำโดยนักเรียนค่ายสร้างเว็บ จังหวัดยะลา</p>
+  </footer>
+  <button id="top-button" aria-label="กลับขึ้นด้านบน">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

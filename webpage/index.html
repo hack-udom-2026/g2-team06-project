@@ -3,12 +3,168 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>การบ้านของฉัน</title>
+  <title>YALA ACTIVE - สุขภาพดี เริ่มต้นได้ที่ตัวคุณ</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>การบ้านของฉัน</h1>
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <nav aria-label="เมนูหลัก">
+    <a class="brand" href="#">🏃 YALA <span>ACTIVE</span></a>
+    <div class="menu">
+      <a href="#" aria-current="page">หน้าแรก</a>
+      <a href="#activities">กิจกรรม</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="#stats">สถิติ</a>
+      <a href="#about">เกี่ยวกับเรา</a>
+      <a class="cta" href="#join">เริ่มต้นเลย</a>
+    </div>
+  </nav>
 
+  <main id="main">
+    <section class="hero" id="join">
+      <div class="hero-text">
+        <p class="badge">💪 เมืองยะลา ขยับไม่หยุด</p>
+        <h1>YALA<br><span>ACTIVE</span></h1>
+        <div class="title-bar" aria-hidden="true"></div>
+        <p class="tagline">สุขภาพดี เริ่มต้นได้ที่ตัวคุณ</p>
+        <p class="description">แหล่งเรียนรู้เกี่ยวกับการออกกำลังกายและการดูแลสุขภาพ เพื่อส่งเสริมให้ทุกคนมีสุขภาพที่ดี</p>
+        <p class="quote" id="quote">"ร่างกายที่แข็งแรง เริ่มต้นจากการตัดสินใจของวันนี้"</p>
+        <div class="btn-row">
+          <a class="btn-primary" href="#list">เริ่มต้นออกกำลังกาย</a>
+          <a class="btn-ghost" href="#about">เรียนรู้เพิ่มเติม</a>
+        </div>
+      </div>
+      <div class="hero-img">
+        <img decoding="async" src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=70&w=800&auto=format&fit=crop" alt="คนวิ่งออกกำลังกาย">
+        <div class="hero-card">
+          <strong>29</strong>
+          <span>สถานที่จริงในจังหวัดยะลา</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" id="stats">
+      <div><strong>0</strong><span>สมาชิก (เพิ่งเปิดใหม่)</span></div>
+      <div><strong>0</strong><span>กิจกรรม</span></div>
+      <div><strong>6+</strong><span>ผู้ฝึกสอนที่ตรวจสอบแล้ว</span></div>
+      <div><strong>29</strong><span>สถานที่จริงในจังหวัดยะลา</span></div>
+      <p class="stats-source">ข้อมูลผู้ฝึกสอนและสถานที่ตรวจสอบจากแหล่งสาธารณะ ธันวาคม 2569 · รายละเอียดดูหน้าสถานที่ออกกำลังกาย</p>
+    </section>
+
+    <section class="trainers" id="trainers">
+      <h2>เทรนเนอร์และผู้ฝึกสอนจริงในยะลา</h2>
+      <p class="subtitle">รวมผู้ฝึกสอนที่มีตัวตนจริง ตรวจสอบจากแหล่งสาธารณะ โปรดโทรสอบถามรายละเอียดก่อนเข้าอบรม</p>
+      <div class="cards">
+        <div class="card">
+          <div class="icon">🏋️</div>
+          <h3>KD Fitness &amp; Swimming Pool</h3>
+          <p>ฟิตเนสกลางใจเมืองยะลา มีเทรนเนอร์เฉพาะด้านหลายท่าน และคลาสกลุ่มจริง เช่น ซุมบ้า แดนซ์ และพิลาทีส โดยครูผู้สอนมืออาชีพ</p>
+          <p class="place-info">📍 42 ถ.คูหามุข ต.สะเตง · 📞 061-190-8979</p>
+        </div>
+        <div class="card">
+          <div class="icon">🐉</div>
+          <h3>Dragon 88 Fitness</h3>
+          <p>ฟิตเนสครบวงจรกลางเมืองยะลา มีเทรนเนอร์เฉพาะด้านหลายท่าน พร้อมให้คำแนะนำตามเป้าหมายของผู้ฝึกแต่ละคน</p>
+          <p class="place-info">📍 24 ถ.เทศบาล 9 ต.สะเตง · 📞 092-954-7608</p>
+        </div>
+        <div class="card">
+          <div class="icon">🥋</div>
+          <h3>N.C.B Taekwondo</h3>
+          <p>สอนเทควันโดโดย "ครูไผ่" ผู้ฝึกสอนที่มีตัวตนจริง เปิดสอนทั้งเด็กและเยาวชน สอบถามได้ทางเพจ N.C.B tkd</p>
+          <p class="place-info">📍 28 ถ.คชเสนีย์ 1 ต.สะเตง · 📞 080-693-0704</p>
+        </div>
+        <div class="card">
+          <div class="icon">🥋</div>
+          <h3>เทควันโดยิมยะลา</h3>
+          <p>ยิมสอนเทควันโดสำหรับเด็กและเยาวชน โดยครูผู้สอนที่มีตัวตนจริง นักเรียนและผู้ปกครองรีวิวดี</p>
+          <p class="place-info">📍 ต.สะเตง อ.เมืองยะลา · 📞 086-295-2331</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="my-list" id="list">
+      <h2>รายการกิจกรรมของฉัน</h2>
+      <p class="subtitle">พิมพ์ชื่อกิจกรรมแล้วกดเพิ่ม รายการจะปรากฏด้านล่างนี้</p>
+      <div class="add-row">
+        <input id="activity-input" type="text" placeholder="เช่น วิ่ง 30 นาที">
+        <button id="add-button">เพิ่มกิจกรรม</button>
+      </div>
+      <ul id="activity-list"></ul>
+      <p id="empty-message">ยังไม่มีกิจกรรม ลองเพิ่มกิจกรรมแรกของคุณได้เลย</p>
+    </section>
+
+    <section class="activities" id="activities">
+      <h2>กิจกรรมยอดนิยม</h2>
+      <p class="subtitle">เลือกกิจกรรมที่เหมาะกับคุณ แล้วมาขยับร่างกายไปด้วยกัน</p>
+      <div class="photos">
+        <a class="activity-link" href="running.html">
+          <figure>
+            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?q=70&w=600&auto=format&fit=crop" alt="คนวิ่งออกกำลังกาย">
+            <figcaption>วิ่ง</figcaption>
+            <p class="activity-hint">ดูวิธีการวิ่ง →</p>
+          </figure>
+        </a>
+        <a class="activity-link" href="cycling.html">
+          <figure>
+            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1485965120184-e220f721d03e?q=70&w=600&auto=format&fit=crop" alt="คนปั่นจักรยาน">
+            <figcaption>ปั่นจักรยาน</figcaption>
+            <p class="activity-hint">ดูวิธีการปั่น →</p>
+          </figure>
+        </a>
+        <a class="activity-link" href="fitness.html">
+          <figure>
+            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=70&w=600&auto=format&fit=crop" alt="คนออกกำลังกายในฟิตเนส">
+            <figcaption>ฟิตเนส</figcaption>
+            <p class="activity-hint">ดูวิธีออกกำลังกาย →</p>
+          </figure>
+        </a>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <h2>ทำไมต้อง YALA ACTIVE</h2>
+      <p class="subtitle">เราสร้างชุมชนสุขภาพดี ให้คนยะลาทุกวัยเข้าถึงง่าย</p>
+      <div class="cards">
+        <div class="card">
+          <div class="icon">🏃</div>
+          <h3>ฟรีทุกกิจกรรม</h3>
+          <p>เข้าร่วมกิจกรรมได้โดยไม่มีค่าใช้จ่าย เปิดกว้างสำหรับทุกคน</p>
+        </div>
+        <div class="card">
+          <div class="icon">👟</div>
+          <h3>เทรนเนอร์มืออาชีพ</h3>
+          <p>มีผู้เชี่ยวชาญคอยให้คำแนะนำถูกวิธี ปลอดภัยทุกครั้ง</p>
+        </div>
+        <div class="card">
+          <div class="icon">📈</div>
+          <h3>บันทึกสถิติ</h3>
+          <p>ติดตามความก้าวหน้าของคุณ เห็นผลลัพธ์อย่างชัดเจน</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <h2>พร้อมออกไปขยับแล้วหรือยัง?</h2>
+      <p class="subtitle">ค้นหาสถานที่ออกกำลังกายใกล้บ้านคุณ ครบ 6 ประเภท พร้อมรูป ที่อยู่ และแผนที่</p>
+      <a class="btn-primary" href="locations.html">🗺️ ค้นหาสถานที่ออกกำลังกาย</a>
+    </section>
+  </main>
+
+  <footer>
+    <p class="footer-brand">🏃 YALA ACTIVE</p>
+    <p>สุขภาพดี เริ่มต้นได้ที่ตัวคุณ</p>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+    </div>
+    <p class="copyright">© 2026 YALA ACTIVE · จัดทำโดยนักเรียนค่ายสร้างเว็บ จังหวัดยะลา</p>
+  </footer>
+
+  <button id="top-button" aria-label="กลับขึ้นด้านบน">↑</button>
   <script src="script.js"></script>
 </body>
 </html>
