@@ -1568,8 +1568,95 @@ footer p {
 
 /* ---- หน้า walking: Walking Tracker (Leaflet + OSM) ---- */
 
-#walking-status {
-  font-size: 1.15rem;
+.walking-status-line {
+  margin: 2px 0 0;
+  text-align: center;
+  color: #a9c3e8;
+  font-weight: 600;
+}
+
+.walking-status-line strong {
+  color: #ffffff;
+}
+
+.walking-history-block {
+  margin-top: 28px;
+}
+
+.walking-summary .auth-message.error {
+  color: #b23c00;
+}
+
+.walking-summary .auth-message.success {
+  color: #15803d;
+}
+
+.walking-summary .auth-hint {
+  color: var(--text);
+}
+
+.walking-summary .auth-hint a {
+  color: #0b76b8;
+  font-weight: 700;
+}
+
+.history-delete-button {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-left: auto;
+  padding: 6px 14px;
+  border: 1px solid #f0b9a8;
+  border-radius: 999px;
+  background: #fff1ec;
+  color: #b23c00;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.history-delete-button:hover {
+  background: #ffe0d4;
+  transform: none;
+  box-shadow: none;
+}
+
+.history-delete-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.privacy-note {
+  margin: 14px 0 0;
+  padding: 14px 18px;
+  background: rgba(18, 49, 95, 0.75);
+  border: 1px solid rgba(159, 216, 255, 0.22);
+  border-radius: 16px;
+  color: #cfe6ff;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.history-route-button {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border: 1px solid #9bd4f5;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0b76b8;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.history-route-button:hover {
+  background: #cfe9fb;
+  transform: none;
+  box-shadow: none;
+}
+
+.walk-consent + .walk-consent {
+  margin-top: 12px;
 }
 
 .walk-panel .walk-actions .btn-primary,

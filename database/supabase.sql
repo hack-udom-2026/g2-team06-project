@@ -40,8 +40,11 @@ create table if not exists public.exercises (
   distance_km numeric(8, 2) check (distance_km is null or distance_km >= 0),
   steps integer check (steps is null or steps >= 0),
   note text not null default '',
+  route jsonb,
   created_at timestamptz not null default now()
 );
+
+alter table public.exercises add column if not exists route jsonb;
 
 create index if not exists exercises_user_date_idx
   on public.exercises (user_id, date desc);

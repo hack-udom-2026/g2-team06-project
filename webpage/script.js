@@ -430,6 +430,32 @@ if (loginForm) {
         item.appendChild(note);
       }
 
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "history-delete-button";
+      deleteButton.textContent = "🗑️ ลบ";
+      deleteButton.setAttribute(
+        "aria-label",
+        "ลบประวัติการออกกำลังกายวันที่ " + formatDate(exercise.date)
+      );
+      deleteButton.addEventListener("click", async () => {
+        if (!window.confirm("ต้องการลบประวัติการออกกำลังกายนี้ใช่ไหม?")) return;
+        deleteButton.disabled = true;
+        try {
+          await apiRequest("exercises/" + encodeURIComponent(exercise.id), {
+            method: "DELETE",
+          });
+          setAuthMessage(exerciseMessage, "ลบประวัติการออกกำลังกายเรียบร้อยแล้ว", false);
+          const exercises = await apiRequest("exercises");
+          renderWalkStats(exercises);
+          renderExerciseHistory(exercises);
+        } catch (error) {
+          deleteButton.disabled = false;
+          handleAuthError(error, exerciseMessage);
+        }
+      });
+      item.appendChild(deleteButton);
+
       exerciseHistory.appendChild(item);
     });
 
@@ -668,582 +694,6 @@ if (forgotForm) {
   });
 }
 
-// ---- หน้าเดิน: ติดตามเส้นทางด้วย GPS ----
-
-const walkStartButton = document.querySelector("#walk-start-button");
-
-if (walkStartButton) {
-  const MAP_TILE_SIZE = 256;
-  const MIN_ZOOM = 15;
-  const MAX_ZOOM = 19;
-  const MOVE_THRESHOLD_M = 2;
-  const MAX_ACCURACY_M = 80;
-  const SVG_NS = "http://www.w3.org/2000/svg";
-
-  const walkPauseButton = document.querySelector("#walk-pause-button");
-  const walkStopButton = document.querySelector("#walk-stop-button");
-  const walkMessage = document.querySelector("#walk-message");
-  const walkDistanceEl = document.querySelector("#walk-distance");
-  const walkStepsEl = document.querySelector("#walk-steps");
-  const walkStepsLabel = document.querySelector("#walk-steps-label");
-  const walkTimeEl = document.querySelector("#walk-time");
-  const walkStatusEl = document.querySelector("#walk-status");
-  const walkMap = document.querySelector("#walk-map");
-  const walkTiles = document.querySelector("#walk-tiles");
-  const walkOverlay = document.querySelector("#walk-overlay");
-  const walkMapHint = document.querySelector("#walk-map-hint");
-  const walkZoomIn = document.querySelector("#walk-zoom-in");
-  const walkZoomOut = document.querySelector("#walk-zoom-out");
-  const walkSavePanel = document.querySelector("#walk-save-panel");
-  const walkSaveSummary = document.querySelector("#walk-save-summary");
-  const walkConsent = document.querySelector("#walk-consent");
-  const walkSaveButton = document.querySelector("#walk-save-button");
-  const walkDiscardButton = document.querySelector("#walk-discard-button");
-  const walkSaveLoginTip = document.querySelector("#walk-save-login-tip");
-  const walkSaveMessage = document.querySelector("#walk-save-message");
-
-  let walkState = "idle";
-  let walkWatchId = null;
-  let walkTimerId = null;
-  let walkActiveSince = 0;
-  let walkElapsedMs = 0;
-  let walkDistanceM = 0;
-  let walkSteps = 0;
-  let walkSegments = [[]];
-  let walkLastPoint = null;
-  let walkMapCenter = null;
-  let walkZoom = 17;
-  let walkStartedDate = "";
-  let stepSensorActive = false;
-  let stepSensorSupported = false;
-  let stepPhase = 0;
-  let lastStepAt = 0;
-  const tileElements = new Map();
-
-  function updateWalkMessage(text, isError) {
-    walkMessage.textContent = text;
-    walkMessage.classList.toggle("error", isError === true);
-    walkMessage.classList.toggle("success", isError !== true);
-  }
-
-  function updateSaveMessage(text, isError) {
-    walkSaveMessage.textContent = text;
-    walkSaveMessage.classList.toggle("error", isError === true);
-    walkSaveMessage.classList.toggle("success", isError !== true);
-  }
-
-  function todayIso() {
-    const date = new Date();
-    return (
-      date.getFullYear() +
-      "-" +
-      String(date.getMonth() + 1).padStart(2, "0") +
-      "-" +
-      String(date.getDate()).padStart(2, "0")
-    );
-  }
-
-  function formatDuration(ms) {
-    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    const mm = String(minutes).padStart(2, "0");
-    const ss = String(seconds).padStart(2, "0");
-    return hours > 0 ? hours + ":" + mm + ":" + ss : mm + ":" + ss;
-  }
-
-  function formatDistance(meters) {
-    if (meters >= 1000) {
-      return (
-        (meters / 1000).toLocaleString("th-TH", { maximumFractionDigits: 2 }) + " กม."
-      );
-    }
-    return Math.round(meters).toLocaleString("th-TH") + " ม.";
-  }
-
-  function currentElapsedMs() {
-    return (
-      walkElapsedMs + (walkState === "walking" ? Date.now() - walkActiveSince : 0)
-    );
-  }
-
-  function updateWalkUi() {
-    walkDistanceEl.textContent = formatDistance(walkDistanceM);
-    walkStepsEl.textContent = walkSteps.toLocaleString("th-TH");
-    walkTimeEl.textContent = formatDuration(currentElapsedMs());
-
-    const statusLabels = {
-      idle: "ยังไม่เริ่ม",
-      walking: "กำลังเดิน",
-      paused: "หยุดชั่วคราว",
-      finished: "สิ้นสุดการเดิน",
-    };
-    walkStatusEl.textContent = statusLabels[walkState] || walkState;
-  }
-
-  function updateStepLabel(reason) {
-    if (reason) {
-      walkStepsLabel.textContent = "จำนวนก้าว (" + reason + ")";
-    } else if (stepSensorSupported) {
-      walkStepsLabel.textContent = "จำนวนก้าว (เซนเซอร์)";
-    } else {
-      walkStepsLabel.textContent = "จำนวนก้าว (อุปกรณ์ไม่รองรับ)";
-    }
-  }
-
-  function haversineMeters(a, b) {
-    const earthRadius = 6371000;
-    const toRad = (degrees) => (degrees * Math.PI) / 180;
-    const dLat = toRad(b.lat - a.lat);
-    const dLon = toRad(b.lon - a.lon);
-    const lat1 = toRad(a.lat);
-    const lat2 = toRad(b.lat);
-    const h =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return 2 * earthRadius * Math.asin(Math.sqrt(h));
-  }
-
-  function project(lat, lon, zoom) {
-    const scale = MAP_TILE_SIZE * Math.pow(2, zoom);
-    const siny = Math.min(
-      Math.max(Math.sin((lat * Math.PI) / 180), -0.9999),
-      0.9999
-    );
-    return {
-      x: ((lon + 180) / 360) * scale,
-      y: (0.5 - Math.log((1 + siny) / (1 - siny)) / (4 * Math.PI)) * scale,
-    };
-  }
-
-  function renderMap() {
-    const width = walkMap.clientWidth;
-    const height = walkMap.clientHeight;
-    if (width === 0 || height === 0) return;
-
-    if (!walkMapCenter) {
-      walkMapHint.hidden = false;
-      walkTiles.innerHTML = "";
-      tileElements.clear();
-      walkOverlay.innerHTML = "";
-      return;
-    }
-
-    walkMapHint.hidden = true;
-
-    const zoom = walkZoom;
-    const centerPx = project(walkMapCenter.lat, walkMapCenter.lon, zoom);
-    const left = centerPx.x - width / 2;
-    const top = centerPx.y - height / 2;
-
-    const maxTile = Math.pow(2, zoom);
-    const minTileX = Math.floor(left / MAP_TILE_SIZE);
-    const maxTileX = Math.floor((left + width) / MAP_TILE_SIZE);
-    const minTileY = Math.floor(top / MAP_TILE_SIZE);
-    const maxTileY = Math.floor((top + height) / MAP_TILE_SIZE);
-    const wanted = new Set();
-
-    for (let tileX = minTileX; tileX <= maxTileX; tileX++) {
-      for (let tileY = minTileY; tileY <= maxTileY; tileY++) {
-        if (tileY < 0 || tileY >= maxTile) continue;
-        const wrappedX = ((tileX % maxTile) + maxTile) % maxTile;
-        const key = zoom + "/" + wrappedX + "/" + tileY;
-        if (wanted.has(key)) continue;
-        wanted.add(key);
-
-        let img = tileElements.get(key);
-        if (!img) {
-          img = document.createElement("img");
-          img.alt = "";
-          img.draggable = false;
-          img.src =
-            "https://tile.openstreetmap.org/" +
-            zoom +
-            "/" +
-            wrappedX +
-            "/" +
-            tileY +
-            ".png";
-          img.addEventListener("error", () => {
-            if (img.parentNode) img.remove();
-            tileElements.delete(key);
-          });
-          walkTiles.appendChild(img);
-          tileElements.set(key, img);
-        }
-        img.style.left = tileX * MAP_TILE_SIZE - left + "px";
-        img.style.top = tileY * MAP_TILE_SIZE - top + "px";
-      }
-    }
-
-    for (const [key, img] of tileElements) {
-      if (!wanted.has(key)) {
-        img.remove();
-        tileElements.delete(key);
-      }
-    }
-
-    walkOverlay.setAttribute("viewBox", "0 0 " + width + " " + height);
-    walkOverlay.innerHTML = "";
-
-    walkSegments.forEach((segment) => {
-      if (segment.length < 2) return;
-      const polyline = document.createElementNS(SVG_NS, "polyline");
-      polyline.setAttribute(
-        "points",
-        segment
-          .map((point) => {
-            const px = project(point.lat, point.lon, zoom);
-            return (px.x - left).toFixed(1) + "," + (px.y - top).toFixed(1);
-          })
-          .join(" ")
-      );
-      polyline.setAttribute("class", "walk-line");
-      walkOverlay.appendChild(polyline);
-    });
-
-    const markerPx = project(walkMapCenter.lat, walkMapCenter.lon, zoom);
-    const markerX = markerPx.x - left;
-    const markerY = markerPx.y - top;
-
-    const ring = document.createElementNS(SVG_NS, "circle");
-    ring.setAttribute("cx", markerX);
-    ring.setAttribute("cy", markerY);
-    ring.setAttribute("r", "14");
-    ring.setAttribute("class", "walk-marker-ring");
-    walkOverlay.appendChild(ring);
-
-    const marker = document.createElementNS(SVG_NS, "circle");
-    marker.setAttribute("cx", markerX);
-    marker.setAttribute("cy", markerY);
-    marker.setAttribute("r", "7");
-    marker.setAttribute("class", "walk-marker");
-    walkOverlay.appendChild(marker);
-  }
-
-  function stopGeolocation() {
-    if (walkWatchId !== null) {
-      navigator.geolocation.clearWatch(walkWatchId);
-      walkWatchId = null;
-    }
-  }
-
-  function startGeolocationWatch() {
-    stopGeolocation();
-    walkWatchId = navigator.geolocation.watchPosition(
-      handlePosition,
-      handlePositionError,
-      { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }
-    );
-  }
-
-  function handlePosition(position) {
-    if (walkState !== "walking") return;
-
-    const point = {
-      lat: position.coords.latitude,
-      lon: position.coords.longitude,
-    };
-    const accuracy = position.coords.accuracy || 0;
-
-    if (accuracy > MAX_ACCURACY_M) {
-      if (!walkMapCenter) {
-        walkMapCenter = point;
-        renderMap();
-      }
-      return;
-    }
-
-    walkMapCenter = point;
-
-    if (walkLastPoint) {
-      const moved = haversineMeters(walkLastPoint, point);
-      if (moved < MOVE_THRESHOLD_M) {
-        renderMap();
-        return;
-      }
-      walkDistanceM += moved;
-    } else {
-      updateWalkMessage("📍 กำลังแสดงตำแหน่งและวาดเส้นทางที่คุณเดินอยู่", false);
-    }
-
-    walkSegments[walkSegments.length - 1].push(point);
-    walkLastPoint = point;
-    renderMap();
-    updateWalkUi();
-  }
-
-  function handlePositionError(error) {
-    if (error.code === 1) {
-      resetWalkToIdle();
-      updateWalkMessage(
-        "คุณไม่ได้อนุญาตให้เข้าถึงตำแหน่ง (GPS) จึงไม่สามารถเริ่มเดินได้",
-        true
-      );
-      return;
-    }
-
-    updateWalkMessage(
-      "ยังค้นหาตำแหน่งไม่สำเร็จ ลองขยับไปที่โล่งแล้วรอสักครู่",
-      true
-    );
-  }
-
-  function handleDeviceMotion(event) {
-    if (walkState !== "walking") return;
-    const acc = event.accelerationIncludingGravity;
-    if (!acc || acc.x === null || acc.x === undefined) return;
-
-    const magnitude = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
-    const now = Date.now();
-
-    if (magnitude > 12 && stepPhase === 0) {
-      stepPhase = 1;
-    } else if (magnitude < 10 && stepPhase === 1) {
-      stepPhase = 0;
-      if (now - lastStepAt >= 280) {
-        lastStepAt = now;
-        walkSteps += 1;
-        updateWalkUi();
-      }
-    }
-  }
-
-  function stopStepSensor() {
-    if (stepSensorActive) {
-      window.removeEventListener("devicemotion", handleDeviceMotion);
-      stepSensorActive = false;
-    }
-  }
-
-  function requestStepSensor() {
-    stopStepSensor();
-    stepSensorSupported = false;
-    stepPhase = 0;
-    lastStepAt = 0;
-
-    if (!("DeviceMotionEvent" in window)) {
-      updateStepLabel();
-      return;
-    }
-
-    const enable = () => {
-      window.addEventListener("devicemotion", handleDeviceMotion);
-      stepSensorActive = true;
-      stepSensorSupported = true;
-      updateStepLabel();
-    };
-
-    if (typeof DeviceMotionEvent.requestPermission === "function") {
-      DeviceMotionEvent.requestPermission()
-        .then((result) => {
-          if (result === "granted") enable();
-          else updateStepLabel("ไม่ได้รับอนุญาต");
-        })
-        .catch(() => updateStepLabel("ไม่ได้รับอนุญาต"));
-    } else {
-      enable();
-    }
-  }
-
-  function resetWalkToIdle() {
-    window.clearInterval(walkTimerId);
-    walkTimerId = null;
-    stopGeolocation();
-    stopStepSensor();
-    walkState = "idle";
-    walkPauseButton.hidden = true;
-    walkStopButton.hidden = true;
-    walkStartButton.hidden = false;
-    walkStartButton.textContent = "🚶 เริ่มเดิน";
-    walkPauseButton.textContent = "⏸️ หยุดชั่วคราว";
-    updateWalkUi();
-  }
-
-  function startWalk() {
-    if (!("geolocation" in navigator)) {
-      updateWalkMessage("เบราว์เซอร์นี้ไม่รองรับการเข้าถึงตำแหน่ง (GPS)", true);
-      return;
-    }
-
-    walkState = "walking";
-    walkElapsedMs = 0;
-    walkDistanceM = 0;
-    walkSteps = 0;
-    walkSegments = [[]];
-    walkLastPoint = null;
-    walkMapCenter = null;
-    walkStartedDate = todayIso();
-    walkActiveSince = Date.now();
-
-    walkSavePanel.hidden = true;
-    walkConsent.checked = false;
-    walkConsent.disabled = false;
-    walkSaveButton.disabled = true;
-    updateSaveMessage("", false);
-
-    walkStartButton.hidden = true;
-    walkPauseButton.hidden = false;
-    walkPauseButton.textContent = "⏸️ หยุดชั่วคราว";
-    walkStopButton.hidden = false;
-
-    renderMap();
-    updateWalkUi();
-    updateWalkMessage("กำลังค้นหาตำแหน่งของคุณ...", false);
-
-    window.clearInterval(walkTimerId);
-    walkTimerId = window.setInterval(updateWalkUi, 500);
-
-    requestStepSensor();
-    startGeolocationWatch();
-  }
-
-  function pauseWalk() {
-    if (walkState !== "walking") return;
-    walkElapsedMs += Date.now() - walkActiveSince;
-    walkState = "paused";
-    window.clearInterval(walkTimerId);
-    walkTimerId = null;
-    stopGeolocation();
-    stepPhase = 0;
-    walkPauseButton.textContent = "▶️ เดินต่อ";
-    updateWalkUi();
-    updateWalkMessage("หยุดพักอยู่ กด \"เดินต่อ\" เพื่อดูตำแหน่งและเดินต่อ", false);
-  }
-
-  function resumeWalk() {
-    if (walkState !== "paused") return;
-    walkState = "walking";
-    walkActiveSince = Date.now();
-    walkSegments.push([]);
-    walkLastPoint = null;
-    stepPhase = 0;
-    walkPauseButton.textContent = "⏸️ หยุดชั่วคราว";
-    walkTimerId = window.setInterval(updateWalkUi, 500);
-    updateWalkUi();
-    updateWalkMessage("กำลังเดินต่อ...", false);
-    startGeolocationWatch();
-  }
-
-  function stopWalk() {
-    if (walkState !== "walking" && walkState !== "paused") return;
-
-    if (walkState === "walking") {
-      walkElapsedMs += Date.now() - walkActiveSince;
-    }
-    walkState = "finished";
-    window.clearInterval(walkTimerId);
-    walkTimerId = null;
-    stopGeolocation();
-    stopStepSensor();
-
-    walkPauseButton.hidden = true;
-    walkStopButton.hidden = true;
-    walkStartButton.hidden = false;
-    walkStartButton.textContent = "🚶 เริ่มเดินใหม่";
-    updateWalkUi();
-    updateWalkMessage("สิ้นสุดการเดินแล้ว", false);
-
-    walkSaveSummary.textContent =
-      "🚶 เดิน " +
-      formatDuration(walkElapsedMs) +
-      " · " +
-      formatDistance(walkDistanceM) +
-      " · " +
-      walkSteps.toLocaleString("th-TH") +
-      " ก้าว";
-    walkConsent.checked = false;
-    walkConsent.disabled = false;
-    walkSaveButton.disabled = true;
-    updateSaveMessage("", false);
-    const tokens = authTokens();
-    walkSaveLoginTip.hidden = Boolean(tokens.token || tokens.refreshToken);
-    walkSavePanel.hidden = false;
-    walkSavePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  walkStartButton.addEventListener("click", startWalk);
-
-  walkPauseButton.addEventListener("click", () => {
-    if (walkState === "walking") pauseWalk();
-    else if (walkState === "paused") resumeWalk();
-  });
-
-  walkStopButton.addEventListener("click", stopWalk);
-
-  walkZoomIn.addEventListener("click", () => {
-    if (walkZoom < MAX_ZOOM) {
-      walkZoom += 1;
-      renderMap();
-    }
-  });
-
-  walkZoomOut.addEventListener("click", () => {
-    if (walkZoom > MIN_ZOOM) {
-      walkZoom -= 1;
-      renderMap();
-    }
-  });
-
-  walkConsent.addEventListener("change", () => {
-    walkSaveButton.disabled = !walkConsent.checked;
-  });
-
-  walkDiscardButton.addEventListener("click", () => {
-    walkSavePanel.hidden = true;
-    updateWalkMessage("ไม่บันทึกประวัติการเดินครั้งนี้", false);
-  });
-
-  walkSaveButton.addEventListener("click", async () => {
-    if (!walkConsent.checked) {
-      updateSaveMessage("กรุณาติ๊กยินยอมก่อนบันทึกประวัติ", true);
-      return;
-    }
-
-    const tokens = authTokens();
-    if (!tokens.token && !tokens.refreshToken) {
-      walkSaveLoginTip.hidden = false;
-      updateSaveMessage("กรุณาเข้าสู่ระบบก่อนบันทึกประวัติการเดิน", true);
-      return;
-    }
-
-    const seconds = Math.round(walkElapsedMs / 1000);
-    const minutes = Math.min(1440, Math.max(1, Math.round(seconds / 60)));
-    const distanceKm = Math.round((walkDistanceM / 1000) * 100) / 100;
-
-    try {
-      await apiRequest("exercises", {
-        method: "POST",
-        body: {
-          type: "walk",
-          date: walkStartedDate || todayIso(),
-          minutes,
-          distanceKm,
-          steps: walkSteps,
-          note: "บันทึกจากหน้าเริ่มเดิน (GPS)",
-        },
-      });
-      updateSaveMessage(
-        "บันทึกประวัติการเดินเรียบร้อยแล้ว ดูย้อนหลังได้ที่หน้าเข้าสู่ระบบ",
-        false
-      );
-      walkSaveButton.disabled = true;
-      walkConsent.disabled = true;
-    } catch (error) {
-      if (error.status === 401) {
-        walkSaveLoginTip.hidden = false;
-        updateSaveMessage("เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่ก่อนบันทึก", true);
-      } else {
-        updateSaveMessage(error.message, true);
-      }
-    }
-  });
-
-  window.addEventListener("resize", renderMap);
-  updateWalkUi();
-}
-
 // ---- หน้า walking: ติดตามการเดินด้วย GPS + Leaflet + OpenStreetMap ----
 
 const walkingStartButton = document.querySelector("#walking-start-button");
@@ -1267,10 +717,29 @@ if (walkingStartButton) {
   const walkingSummary = document.querySelector("#walking-summary");
   const walkingSummaryContent = document.querySelector("#walking-summary-content");
   const walkingMapEl = document.querySelector("#walking-map");
+  const walkingSpeedEl = document.querySelector("#walking-speed");
+  const walkingHistory = document.querySelector("#walking-history");
+  const walkingHistoryEmpty = document.querySelector("#walking-history-empty");
+  const walkingHistoryLoginNote = document.querySelector("#walking-history-login-note");
+  const walkingHistoryMessage = document.querySelector("#walking-history-message");
+  const walkingSavePanel = document.querySelector("#walking-save-panel");
+  const walkingConsent = document.querySelector("#walking-consent");
+  const walkingSaveRoute = document.querySelector("#walking-save-route");
+  const walkingSaveButton = document.querySelector("#walking-save-button");
+  const walkingDiscardButton = document.querySelector("#walking-discard-button");
+  const walkingSaveLoginTip = document.querySelector("#walking-save-login-tip");
+  const walkingSaveMessage = document.querySelector("#walking-save-message");
+  const walkingGpsConsent = document.querySelector("#walking-gps-consent");
+  const walkingGpsAllow = document.querySelector("#walking-gps-allow");
+  const walkingGpsCancel = document.querySelector("#walking-gps-cancel");
+  const walkingPermissionState = document.querySelector("#walking-permission-state");
 
   let walkingState = "idle";
+  let consentReturnState = "idle";
+  let historyRouteLine = null;
   let walkingWatchId = null;
   let walkingTimerId = null;
+  let walkingStartedDate = "";
   let activeSince = 0;
   let elapsedMs = 0;
   let distanceM = 0;
@@ -1312,6 +781,45 @@ if (walkingStartButton) {
 
   function setStatus(text) {
     walkingStatusEl.textContent = text;
+  }
+
+  function setWalkingSaveMessage(text, isError) {
+    walkingSaveMessage.textContent = text;
+    walkingSaveMessage.classList.toggle("error", isError === true);
+    walkingSaveMessage.classList.toggle("success", isError !== true);
+  }
+
+  function setHistoryMessage(text, isError) {
+    walkingHistoryMessage.textContent = text;
+    walkingHistoryMessage.classList.toggle("error", isError === true);
+    walkingHistoryMessage.classList.toggle("success", isError !== true);
+  }
+
+  function todayIso() {
+    const date = new Date();
+    return (
+      date.getFullYear() +
+      "-" +
+      String(date.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(date.getDate()).padStart(2, "0")
+    );
+  }
+
+  function formatThaiDate(dateText) {
+    const date = new Date(dateText + "T00:00:00");
+    if (Number.isNaN(date.getTime())) return dateText;
+    return date.toLocaleDateString("th-TH", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  }
+
+  function formatNumber(value, fractionDigits) {
+    return Number(value || 0).toLocaleString("th-TH", {
+      maximumFractionDigits: fractionDigits || 0,
+    });
   }
 
   function currentElapsedMs() {
@@ -1359,6 +867,7 @@ if (walkingStartButton) {
   function updateWalkingUi() {
     walkingDistanceEl.textContent = formatDistance(distanceM);
     walkingTimeEl.textContent = formatDuration(currentElapsedMs());
+    walkingSpeedEl.textContent = formatSpeed(distanceM, currentElapsedMs());
 
     if (motionState === "supported") {
       walkingStepsEl.textContent = steps.toLocaleString("th-TH");
@@ -1496,7 +1005,13 @@ if (walkingStartButton) {
     }
   }
 
+  function clearHistoryRoute() {
+    if (historyRouteLine && map) map.removeLayer(historyRouteLine);
+    historyRouteLine = null;
+  }
+
   function clearMapRoute() {
+    clearHistoryRoute();
     if (map) {
       routeLines.forEach((line) => map.removeLayer(line));
       if (currentMarker) map.removeLayer(currentMarker);
@@ -1646,8 +1161,70 @@ if (walkingStartButton) {
     clearMapRoute();
     walkingSummary.hidden = true;
     walkingSummaryContent.innerHTML = "";
+    walkingSavePanel.hidden = true;
+    walkingConsent.checked = false;
+    walkingConsent.disabled = false;
+    walkingSaveRoute.checked = false;
+    walkingSaveRoute.disabled = true;
+    walkingSaveButton.disabled = true;
+    walkingGpsConsent.hidden = true;
+    setWalkingSaveMessage("", false);
+    setHistoryMessage("", false);
     setWalkMessage("", false);
     updateWalkingUi();
+  }
+
+  function updatePermissionStateText() {
+    walkingPermissionState.textContent = "";
+    if (!navigator.permissions || !navigator.permissions.query) return;
+
+    navigator.permissions
+      .query({ name: "geolocation" })
+      .then((result) => {
+        if (result.state === "granted") {
+          walkingPermissionState.textContent =
+            "สถานะสิทธิ์ GPS ของเว็บนี้: อนุญาตแล้ว (เบราว์เซอร์จะไม่ถามซ้ำ)";
+        } else if (result.state === "denied") {
+          walkingPermissionState.textContent =
+            "สถานะสิทธิ์ GPS ของเว็บนี้: ถูกปฏิเสธ — ต้องเปิดสิทธิ์ตำแหน่งในการตั้งค่าเบราว์เซอร์ก่อน";
+        } else {
+          walkingPermissionState.textContent =
+            "สถานะสิทธิ์ GPS ของเว็บนี้: ยังไม่ได้อนุญาต เบราว์เซอร์จะถามเมื่อกดปุ่มด้านล่าง";
+        }
+      })
+      .catch(() => {});
+  }
+
+  function openGpsConsent() {
+    if (
+      walkingState === "requesting" ||
+      walkingState === "walking" ||
+      walkingState === "paused" ||
+      walkingState === "consent"
+    ) {
+      return;
+    }
+
+    consentReturnState = walkingState;
+    walkingState = "consent";
+    walkingGpsConsent.hidden = false;
+    updateWalkingButtons();
+    setStatus("รออนุญาตใช้ GPS");
+    setWalkMessage(
+      "กรุณายืนยันการขออนุญาตใช้ตำแหน่ง GPS ก่อนเริ่มติดตาม",
+      false
+    );
+    updatePermissionStateText();
+    walkingGpsConsent.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function cancelGpsConsent() {
+    if (walkingState !== "consent") return;
+    walkingState = consentReturnState || "idle";
+    walkingGpsConsent.hidden = true;
+    updateWalkingButtons();
+    setStatus(walkingState === "finished" ? "สิ้นสุดการเดิน" : "ยังไม่เริ่ม");
+    setWalkMessage("ยกเลิกการเริ่มเดินแล้ว ยังไม่มีการติดตามตำแหน่ง", false);
   }
 
   async function startWalking() {
@@ -1670,6 +1247,7 @@ if (walkingStartButton) {
     resetSession();
 
     walkingState = "requesting";
+    walkingStartedDate = todayIso();
     walkingStartButton.textContent = "▶ เริ่มเดิน (Start walking)";
     updateWalkingButtons();
     setStatus("กำลังขออนุญาต GPS...");
@@ -1694,6 +1272,19 @@ if (walkingStartButton) {
     }
 
     if (walkingState !== "requesting") return;
+
+    if (document.hidden) {
+      walkingState = "idle";
+      setStatus("ยังไม่เริ่ม");
+      setWalkMessage(
+        "คุณออกจากหน้านี้ก่อนเริ่มติดตาม จึงยังไม่เริ่มติดตามตำแหน่ง",
+        true
+      );
+      stopMotionListener();
+      if (motionState === "checking") setMotionState("unsupported");
+      updateWalkingButtons();
+      return;
+    }
 
     walkingState = "walking";
     elapsedMs = 0;
@@ -1765,6 +1356,19 @@ if (walkingStartButton) {
     updateWalkingUi();
     setWalkMessage("สิ้นสุดการเดินแล้ว", false);
     showSummary();
+    prepareSavePanel();
+  }
+
+  function prepareSavePanel() {
+    walkingConsent.checked = false;
+    walkingConsent.disabled = false;
+    walkingSaveRoute.checked = false;
+    walkingSaveRoute.disabled = true;
+    walkingSaveButton.disabled = true;
+    setWalkingSaveMessage("", false);
+    const tokens = authTokens();
+    walkingSaveLoginTip.hidden = Boolean(tokens.token || tokens.refreshToken);
+    walkingSavePanel.hidden = false;
   }
 
   function appendSummaryRow(label, value) {
@@ -1786,27 +1390,284 @@ if (walkingStartButton) {
   function showSummary() {
     walkingSummaryContent.innerHTML = "";
 
-    appendSummaryRow("ระยะทางรวม", formatDistance(distanceM));
-    appendSummaryRow("เวลาที่ใช้เดิน", formatDuration(elapsedMs));
-
     if (motionState === "supported") {
       appendSummaryRow(
         "จำนวนก้าว (จากเซนเซอร์)",
         steps.toLocaleString("th-TH") + " ก้าว"
       );
-      appendSummaryRow("ความเร็วเฉลี่ย", formatSpeed(distanceM, elapsedMs));
     } else {
       appendSummaryRow("จำนวนก้าว", "อุปกรณ์ไม่รองรับการนับก้าว จึงไม่แสดงจำนวนก้าว");
     }
+
+    appendSummaryRow("ระยะทางรวม", formatDistance(distanceM));
+    appendSummaryRow("เวลาที่ใช้เดิน", formatDuration(elapsedMs));
+    appendSummaryRow("ความเร็วเฉลี่ย", formatSpeed(distanceM, elapsedMs));
 
     walkingSummary.hidden = false;
     walkingSummary.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  walkingStartButton.addEventListener("click", startWalking);
+  function renderWalkingHistory(exercises) {
+    walkingHistory.innerHTML = "";
+
+    if (!exercises || exercises.length === 0) {
+      walkingHistoryEmpty.hidden = false;
+      return;
+    }
+
+    walkingHistoryEmpty.hidden = true;
+
+    exercises.forEach((exercise) => {
+      const item = document.createElement("li");
+
+      const date = document.createElement("span");
+      date.className = "history-date";
+      date.textContent = "📅 " + formatThaiDate(exercise.date);
+
+      const stepsText = document.createElement("span");
+      stepsText.className = "history-meta";
+      stepsText.textContent =
+        exercise.steps === null || exercise.steps === undefined
+          ? "👣 ไม่มีข้อมูลจำนวนก้าว"
+          : "👣 " + formatNumber(exercise.steps) + " ก้าว";
+
+      const distanceText = document.createElement("span");
+      distanceText.className = "history-meta";
+      distanceText.textContent =
+        "📏 " +
+        (exercise.distanceKm === null || exercise.distanceKm === undefined
+          ? "ไม่ระบุ"
+          : formatDistance(exercise.distanceKm * 1000));
+
+      const timeText = document.createElement("span");
+      timeText.className = "history-meta";
+      timeText.textContent = "⏱️ " + formatNumber(exercise.minutes) + " นาที";
+
+      const speedText = document.createElement("span");
+      speedText.className = "history-meta";
+      speedText.textContent =
+        "⚡ " +
+        (exercise.distanceKm && exercise.minutes
+          ? formatSpeed(exercise.distanceKm * 1000, exercise.minutes * 60000)
+          : "0.00 กม./ชม.");
+
+      item.append(date, stepsText, distanceText, timeText, speedText);
+
+      if (Array.isArray(exercise.route) && exercise.route.length >= 2) {
+        const routeButton = document.createElement("button");
+        routeButton.type = "button";
+        routeButton.className = "history-route-button";
+        routeButton.textContent = "🗺️ ดูเส้นทาง";
+        routeButton.addEventListener("click", () => {
+          if (walkingState === "walking" || walkingState === "paused") {
+            setHistoryMessage("สิ้นสุดการเดินก่อนจึงจะดูเส้นทางย้อนหลังได้", true);
+            return;
+          }
+          showHistoryRoute(exercise.route, exercise.date);
+        });
+        item.appendChild(routeButton);
+      }
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "history-delete-button";
+      deleteButton.textContent = "🗑️ ลบ";
+      deleteButton.setAttribute(
+        "aria-label",
+        "ลบประวัติการเดินวันที่ " + formatThaiDate(exercise.date)
+      );
+      deleteButton.addEventListener("click", async () => {
+        if (!window.confirm("ต้องการลบประวัติการเดินนี้ใช่ไหม?")) return;
+        deleteButton.disabled = true;
+        try {
+          await apiRequest("exercises/" + encodeURIComponent(exercise.id), {
+            method: "DELETE",
+          });
+          item.remove();
+          if (walkingHistory.children.length === 0) {
+            walkingHistoryEmpty.hidden = false;
+          }
+          setHistoryMessage("ลบประวัติการเดินเรียบร้อยแล้ว", false);
+        } catch (error) {
+          deleteButton.disabled = false;
+          if (error.status === 401) {
+            clearAuthSession();
+            walkingHistory.innerHTML = "";
+            walkingHistoryEmpty.hidden = true;
+            walkingHistoryLoginNote.hidden = false;
+            setHistoryMessage("เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่", true);
+          } else {
+            setHistoryMessage(error.message, true);
+          }
+        }
+      });
+      item.appendChild(deleteButton);
+
+      walkingHistory.appendChild(item);
+    });
+  }
+
+  async function loadWalkingHistory() {
+    const tokens = authTokens();
+    if (!tokens.token && !tokens.refreshToken) {
+      walkingHistory.innerHTML = "";
+      walkingHistoryEmpty.hidden = true;
+      walkingHistoryLoginNote.hidden = false;
+      setHistoryMessage("", false);
+      return;
+    }
+
+    walkingHistoryLoginNote.hidden = true;
+
+    try {
+      const exercises = await apiRequest("exercises?type=walk");
+      renderWalkingHistory(Array.isArray(exercises) ? exercises : []);
+      setHistoryMessage("", false);
+    } catch (error) {
+      if (error.status === 401) {
+        clearAuthSession();
+        walkingHistory.innerHTML = "";
+        walkingHistoryEmpty.hidden = true;
+        walkingHistoryLoginNote.hidden = false;
+        setHistoryMessage("", false);
+      } else {
+        setHistoryMessage(error.message, true);
+      }
+    }
+  }
+
+  function collectRoutePoints() {
+    const points = [];
+    routeSegments.forEach((segment) => {
+      segment.forEach((pair) => {
+        points.push([
+          Math.round(pair[0] * 1000000) / 1000000,
+          Math.round(pair[1] * 1000000) / 1000000,
+        ]);
+      });
+    });
+    return points;
+  }
+
+  function showHistoryRoute(route, dateText) {
+    if (!map) return;
+    clearHistoryRoute();
+    const latlngs = route
+      .map((pair) => [Number(pair[0]), Number(pair[1])])
+      .filter((pair) => Number.isFinite(pair[0]) && Number.isFinite(pair[1]));
+    if (latlngs.length < 2) {
+      setHistoryMessage("เส้นทางที่บันทึกไว้มีจุดไม่พอจะแสดงผล", true);
+      return;
+    }
+    historyRouteLine = LEAFLET.polyline(latlngs, {
+      color: "#8b5cf6",
+      weight: 4,
+      dashArray: "6 6",
+      lineJoin: "round",
+    }).addTo(map);
+    map.fitBounds(historyRouteLine.getBounds(), { padding: [20, 20] });
+    setHistoryMessage(
+      "🗺️ กำลังแสดงเส้นทางจากประวัติวันที่ " +
+        formatThaiDate(dateText) +
+        " (เห็นได้เฉพาะคุณ)",
+      false
+    );
+  }
+
+  walkingStartButton.addEventListener("click", openGpsConsent);
+  walkingGpsAllow.addEventListener("click", startWalking);
+  walkingGpsCancel.addEventListener("click", cancelGpsConsent);
   walkingPauseButton.addEventListener("click", pauseWalking);
   walkingResumeButton.addEventListener("click", resumeWalking);
   walkingFinishButton.addEventListener("click", finishWalking);
+
+  walkingConsent.addEventListener("change", () => {
+    walkingSaveButton.disabled = !walkingConsent.checked;
+    walkingSaveRoute.disabled = !walkingConsent.checked;
+    if (!walkingConsent.checked) walkingSaveRoute.checked = false;
+  });
+
+  walkingDiscardButton.addEventListener("click", () => {
+    walkingSavePanel.hidden = true;
+    setWalkMessage("ไม่บันทึกประวัติการเดินครั้งนี้", false);
+  });
+
+  walkingSaveButton.addEventListener("click", async () => {
+    if (!walkingConsent.checked) {
+      setWalkingSaveMessage("กรุณาติ๊กยินยอมก่อนบันทึกประวัติ", true);
+      return;
+    }
+
+    const tokens = authTokens();
+    if (!tokens.token && !tokens.refreshToken) {
+      walkingSaveLoginTip.hidden = false;
+      setWalkingSaveMessage("กรุณาเข้าสู่ระบบก่อนบันทึกประวัติการเดิน", true);
+      return;
+    }
+
+    const seconds = Math.round(elapsedMs / 1000);
+    const minutes = Math.min(1440, Math.max(1, Math.round(seconds / 60)));
+    const distanceKm = Math.round((distanceM / 1000) * 100) / 100;
+    const routePoints = walkingSaveRoute.checked ? collectRoutePoints() : [];
+
+    const body = {
+      type: "walk",
+      date: walkingStartedDate || todayIso(),
+      minutes,
+      distanceKm,
+      steps: motionState === "supported" ? steps : null,
+      note: "บันทึกจากหน้า Walking Tracker (GPS)",
+    };
+    if (routePoints.length >= 2) body.route = routePoints;
+
+    try {
+      await apiRequest("exercises", {
+        method: "POST",
+        body,
+      });
+      if (routePoints.length >= 2) {
+        setWalkingSaveMessage(
+          "บันทึกประวัติพร้อมเส้นทางเรียบร้อยแล้ว (พิกัดเก็บในบัญชีของคุณเท่านั้น)",
+          false
+        );
+      } else {
+        setWalkingSaveMessage(
+          "บันทึกประวัติการเดินเรียบร้อยแล้ว (ไม่ได้บันทึกพิกัดเส้นทาง)",
+          false
+        );
+      }
+      walkingSaveButton.disabled = true;
+      walkingConsent.disabled = true;
+      walkingSaveRoute.disabled = true;
+      await loadWalkingHistory();
+    } catch (error) {
+      if (error.status === 401) {
+        walkingSaveLoginTip.hidden = false;
+        setWalkingSaveMessage("เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่ก่อนบันทึก", true);
+      } else {
+        setWalkingSaveMessage(error.message, true);
+      }
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && walkingState === "walking") {
+      pauseWalking();
+      setWalkMessage(
+        "หยุดติดตามตำแหน่งชั่วคราวเพราะคุณออกจากหน้านี้ — กด \"เดินต่อ\" เพื่อติดตามอีกครั้ง",
+        false
+      );
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    stopWatching();
+    stopMotionListener();
+    if (walkingTimerId) {
+      window.clearInterval(walkingTimerId);
+      walkingTimerId = null;
+    }
+  });
 
   if (!("DeviceMotionEvent" in window)) {
     setMotionState("unsupported");
@@ -1814,4 +1675,5 @@ if (walkingStartButton) {
     updateWalkingUi();
   }
   updateWalkingButtons();
+  loadWalkingHistory();
 }

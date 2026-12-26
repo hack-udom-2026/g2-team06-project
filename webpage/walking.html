@@ -32,17 +32,28 @@
 
     <section class="walk-panel">
       <div class="walk-live-stats">
+        <div><strong id="walking-steps">—</strong><span id="walking-steps-label">จำนวนก้าว</span></div>
         <div><strong id="walking-distance">0 ม.</strong><span>ระยะทางที่เดิน</span></div>
         <div><strong id="walking-time">00:00</strong><span>เวลาที่ใช้เดิน</span></div>
-        <div><strong id="walking-steps">—</strong><span id="walking-steps-label">จำนวนก้าว</span></div>
-        <div><strong id="walking-status">ยังไม่เริ่ม</strong><span>สถานะ</span></div>
+        <div><strong id="walking-speed">0.00 กม./ชม.</strong><span>ความเร็วเฉลี่ย</span></div>
+      </div>
+      <p class="walking-status-line">สถานะ: <strong id="walking-status">ยังไม่เริ่ม</strong></p>
+
+      <div id="walking-gps-consent" class="walking-summary" hidden>
+        <h3>📍 ขออนุญาตใช้ตำแหน่ง GPS</h3>
+        <p class="auth-hint">เว็บไซต์จะขอเข้าถึงตำแหน่ง GPS ของคุณเพื่อวาดเส้นทางระหว่างการเดินครั้งนี้เท่านั้น จะหยุดติดตามเมื่อกดหยุด ออกจากหน้านี้ หรือสิ้นสุดการเดิน และจะไม่แสดงตำแหน่งของคุณให้บุคคลอื่นหรือต่อสาธารณะ</p>
+        <div class="walk-save-actions">
+          <button id="walking-gps-allow" type="button" class="btn-primary">📍 อนุญาตและเริ่มเดิน</button>
+          <button id="walking-gps-cancel" type="button" class="btn-ghost">ยกเลิก</button>
+        </div>
+        <p id="walking-permission-state" class="auth-hint"></p>
       </div>
 
       <div class="walk-actions">
         <button id="walking-start-button" type="button" class="btn-primary">▶ เริ่มเดิน (Start walking)</button>
         <button id="walking-pause-button" type="button" class="btn-ghost" hidden>⏸ หยุดชั่วคราว (Pause walking)</button>
         <button id="walking-resume-button" type="button" class="btn-ghost" hidden>▶ เดินต่อ (Resume walking)</button>
-        <button id="walking-finish-button" type="button" class="btn-ghost" hidden>⏹ สิ้นสุดการเดิน (Finish walking)</button>
+        <button id="walking-finish-button" type="button" class="btn-ghost" hidden>⏹ หยุดติดตามตำแหน่ง (Finish walking)</button>
       </div>
 
       <p id="walking-message" class="auth-message" role="status"></p>
@@ -50,10 +61,37 @@
 
       <div id="walking-map" class="walk-map" role="application" aria-label="แผนที่แสดงตำแหน่งและเส้นทางที่เดิน"></div>
       <p class="auth-hint">ตำแหน่งปัจจุบันและเส้นทางจะแสดงบนแผนที่เมื่อได้รับอนุญาต GPS · ข้อมูลแผนที่ © OpenStreetMap contributors</p>
+      <p class="privacy-note">🔒 ความเป็นส่วนตัวและความปลอดภัย: ขออนุญาต GPS ก่อนเริ่มทุกครั้ง · หยุดติดตามทันทีเมื่อกดหยุด หยุดชั่วคราว หรือออกจากหน้านี้ · ตำแหน่งและเส้นทางประมวลผลในเบราว์เซอร์ของคุณ ไม่แสดงต่อบุคคลอื่นหรือต่อสาธารณะ · จะเก็บพิกัดเส้นทางในบัญชีของคุณก็ต่อเมื่อคุณเลือก "บันทึกเส้นทาง" เท่านั้น และคุณลบประวัติของตนเองได้ตลอดเวลา</p>
 
       <div id="walking-summary" class="walking-summary" hidden>
         <h3>📊 สรุปผลการเดิน</h3>
         <div id="walking-summary-content" class="summary-list"></div>
+      </div>
+
+      <div id="walking-save-panel" class="walking-summary" hidden>
+        <h3>💾 บันทึกประวัติการเดิน</h3>
+        <label class="walk-consent" for="walking-consent">
+          <input id="walking-consent" type="checkbox">
+          <span>ฉันยินยอมให้บันทึกประวัติการเดินครั้งนี้ลงบัญชีของฉัน</span>
+        </label>
+        <label class="walk-consent" for="walking-save-route">
+          <input id="walking-save-route" type="checkbox" disabled>
+          <span>บันทึกเส้นทาง (พิกัด GPS) ของครั้งนี้ไว้ดูย้อนหลังด้วย — ถ้าไม่เลือก ระบบจะเก็บเฉพาะสรุป (จำนวนก้าว ระยะทาง เวลา) โดยไม่เก็บพิกัด</span>
+        </label>
+        <div class="walk-save-actions">
+          <button id="walking-save-button" type="button" class="btn-primary" disabled>บันทึกประวัติการเดิน</button>
+          <button id="walking-discard-button" type="button" class="btn-ghost">ไม่บันทึก</button>
+        </div>
+        <p id="walking-save-login-tip" class="auth-hint" hidden>ต้องเข้าสู่ระบบก่อนจึงจะบันทึกประวัติได้ — <a href="login.html">ไปหน้าเข้าสู่ระบบ</a></p>
+        <p id="walking-save-message" class="auth-message" role="status"></p>
+      </div>
+
+      <div class="account-block walking-history-block">
+        <h3>📋 ประวัติการเดินย้อนหลัง</h3>
+        <p id="walking-history-login-note" class="note" hidden>เข้าสู่ระบบก่อนเพื่อดูประวัติการเดินย้อนหลัง — <a href="login.html">ไปหน้าเข้าสู่ระบบ</a></p>
+        <ul id="walking-history" class="history-list"></ul>
+        <p id="walking-history-empty" class="note" hidden>ยังไม่มีประวัติการเดิน</p>
+        <p id="walking-history-message" class="auth-message" role="status"></p>
       </div>
     </section>
   </main>

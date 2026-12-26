@@ -2,6 +2,7 @@ import express from "express";
 import { createServer } from "node:http";
 import { httpServerHandler } from "cloudflare:node";
 import { env } from "cloudflare:workers";
+import { createHash, randomUUID } from "node:crypto";
 
 const app = express();
 app.use(express.json());
@@ -143,6 +144,15 @@ function mapAuthError(result, fallbackStatus, fallbackMessage) {
   return httpError(fallbackStatus, fallbackMessage);
 }
 
+function isMissingTableResult(result) {
+  if (!result || result.ok) return false;
+  const data = result.data || {};
+  const code = String(data.code || "");
+  const message = String(data.message || data.msg || "");
+  if (code === "42P01" || code === "PGRST205") return true;
+  return /does not exist|could not find the table|schema cache/i.test(message);
+}
+
 function getBearerToken(req) {
   const header = req.headers.authorization || "";
   return header.startsWith("Bearer ") ? header.slice(7).trim() : "";
@@ -199,6 +209,12 @@ async function fetchProfileRow(user, token) {
     query: { select: "*", id: "eq." + user.id, limit: "1" },
   });
   if (!result.ok) {
+    if (isMissingTableResult(result)) {
+      throw httpError(
+        503,
+        "ยังไม่ได้สร้างตาราง profiles ใน Supabase — กรุณารันไฟล์ database/supabase.sql ใน Supabase SQL Editor"
+      );
+    }
     throw httpError(result.status === 401 ? 401 : 502, "โหลดข้อมูลส่วนตัวไม่สำเร็จ");
   }
   return Array.isArray(result.data) && result.data.length > 0 ? result.data[0] : null;
@@ -218,8 +234,490 @@ function exerciseFromRow(row) {
         : Number(row.distance_km),
     steps: row.steps === null || row.steps === undefined ? null : row.steps,
     note: row.note || "",
+    route: Array.isArray(row.route) ? row.route : null,
     createdAt: row.created_at,
   };
+}
+
+// ---- โหมดสำรอง: Cloudflare D1 (ใช้เมื่อยังไม่ได้ตั้งค่า Supabase ทำให้ใช้งานได้ทันที) ----
+
+const D1_SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    salt TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    birth_date TEXT,
+    weight REAL,
+    height REAL,
+    goal TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS sessions (
+    token TEXT PRIMARY KEY,
+    refresh_token TEXT NOT NULL UNIQUE,
+    user_id TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    refresh_expires_at INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS exercises (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    date TEXT NOT NULL,
+    minutes INTEGER NOT NULL,
+    distance_km REAL,
+    steps INTEGER,
+    note TEXT NOT NULL DEFAULT '',
+    route TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS exercises_user_date_idx ON exercises (user_id, date DESC)`,
+];
+
+const D1_ACCESS_TTL_MS = 60 * 60 * 1000;
+const D1_REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+let d1SchemaReady = false;
+
+function getD1() {
+  try {
+    if (env && env.DB) return env.DB;
+  } catch {}
+  return null;
+}
+
+async function ensureD1() {
+  const db = getD1();
+  if (!db) {
+    throw httpError(503, "ยังไม่ได้ตั้งค่าฐานข้อมูล Cloudflare D1 (binding DB)");
+  }
+  if (!d1SchemaReady) {
+    for (const statement of D1_SCHEMA) {
+      await db.prepare(statement).run();
+    }
+    d1SchemaReady = true;
+  }
+  return db;
+}
+
+function hashD1Password(password, salt) {
+  return createHash("sha256").update(salt + ":" + password).digest("hex");
+}
+
+function d1PublicUser(row) {
+  return {
+    id: row.id,
+    email: row.email || "",
+    name: row.name || "",
+    birthDate: row.birth_date || "",
+    weight:
+      row.weight === null || row.weight === undefined ? null : Number(row.weight),
+    height:
+      row.height === null || row.height === undefined ? null : Number(row.height),
+    goal: row.goal || "",
+    createdAt: row.created_at || "",
+  };
+}
+
+function d1ExerciseFromRow(row) {
+  let route = null;
+  if (row.route) {
+    try {
+      route = JSON.parse(row.route);
+    } catch {
+      route = null;
+    }
+  }
+  return {
+    id: row.id,
+    type: row.type,
+    date: row.date,
+    minutes: row.minutes,
+    distanceKm:
+      row.distance_km === null || row.distance_km === undefined
+        ? null
+        : Number(row.distance_km),
+    steps: row.steps === null || row.steps === undefined ? null : row.steps,
+    note: row.note || "",
+    route: Array.isArray(route) ? route : null,
+    createdAt: row.created_at,
+  };
+}
+
+function d1Only(handler) {
+  return (req, res, next) => {
+    if (supabaseConfig()) return next();
+    Promise.resolve(handler(req, res)).catch((error) => {
+      if (res.headersSent) return;
+      res
+        .status(error.status || 502)
+        .json({ error: error.message || "เกิดข้อผิดพลาดจากเซิร์ฟเวอร์" });
+    });
+  };
+}
+
+async function requireD1User(req, res) {
+  const token = getBearerToken(req);
+  if (!token) {
+    res.status(401).json({ error: "กรุณาเข้าสู่ระบบก่อน" });
+    return null;
+  }
+  const db = await ensureD1();
+  const row = await db
+    .prepare(
+      "SELECT u.id, u.email, u.name, u.birth_date, u.weight, u.height, u.goal, u.created_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > ?"
+    )
+    .bind(token, Date.now())
+    .first();
+  if (!row) {
+    res.status(401).json({ error: "เซสชันหมดอายุหรือไม่ถูกต้อง กรุณาเข้าสู่ระบบอีกครั้ง" });
+    return null;
+  }
+  return { token, user: row, db };
+}
+
+async function createD1Session(db, userId) {
+  const token = randomUUID();
+  const refreshToken = randomUUID();
+  const now = Date.now();
+  const expiresAt = now + D1_ACCESS_TTL_MS;
+  await db
+    .prepare(
+      "INSERT INTO sessions (token, refresh_token, user_id, expires_at, refresh_expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+    )
+    .bind(
+      token,
+      refreshToken,
+      userId,
+      expiresAt,
+      now + D1_REFRESH_TTL_MS,
+      new Date(now).toISOString()
+    )
+    .run();
+  return { token, refreshToken, expiresAt };
+}
+
+function d1SessionPayload(user, session) {
+  return {
+    token: session.token,
+    refreshToken: session.refreshToken,
+    expiresAt: session.expiresAt,
+    user: d1PublicUser(user),
+  };
+}
+
+async function d1Register(req, res) {
+  const body = req.body || {};
+  const email = String(body.email ?? "").trim().toLowerCase();
+  const password = String(body.password ?? "");
+  const name = String(body.name ?? "").trim();
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: "กรุณากรอกอีเมลให้ถูกต้อง" });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ error: "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร" });
+  }
+
+  const db = await ensureD1();
+  const existing = await db
+    .prepare("SELECT id FROM users WHERE email = ?")
+    .bind(email)
+    .first();
+  if (existing) {
+    return res.status(409).json({ error: "อีเมลนี้ถูกใช้สมัครสมาชิกแล้ว" });
+  }
+
+  const id = randomUUID();
+  const salt = randomUUID();
+  const displayName = (name || email.split("@")[0]).slice(0, 80);
+  await db
+    .prepare(
+      "INSERT INTO users (id, email, salt, password_hash, name, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+    )
+    .bind(
+      id,
+      email,
+      salt,
+      hashD1Password(password, salt),
+      displayName,
+      new Date().toISOString()
+    )
+    .run();
+
+  res.status(201).json({
+    message: "สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ",
+    needEmailConfirm: false,
+  });
+}
+
+async function d1Login(req, res) {
+  const body = req.body || {};
+  const email = String(body.email ?? "").trim().toLowerCase();
+  const password = String(body.password ?? "");
+  if (!email || !password) {
+    return res.status(400).json({ error: "กรุณากรอกอีเมลและรหัสผ่าน" });
+  }
+  const db = await ensureD1();
+  const user = await db
+    .prepare("SELECT * FROM users WHERE email = ?")
+    .bind(email)
+    .first();
+  if (!user || user.password_hash !== hashD1Password(password, user.salt)) {
+    return res.status(401).json({ error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" });
+  }
+  const session = await createD1Session(db, user.id);
+  res.json(d1SessionPayload(user, session));
+}
+
+async function d1Refresh(req, res) {
+  const body = req.body || {};
+  const refreshToken = String(body.refreshToken ?? "");
+  if (!refreshToken) {
+    return res.status(400).json({ error: "ไม่พบ refresh token" });
+  }
+
+  const db = await ensureD1();
+  const row = await db
+    .prepare(
+      "SELECT s.user_id, u.id, u.email, u.name, u.birth_date, u.weight, u.height, u.goal, u.created_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.refresh_token = ? AND s.refresh_expires_at > ?"
+    )
+    .bind(refreshToken, Date.now())
+    .first();
+  if (!row) {
+    return res.status(401).json({ error: "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่" });
+  }
+
+  await db.prepare("DELETE FROM sessions WHERE refresh_token = ?").bind(refreshToken).run();
+  const session = await createD1Session(db, row.user_id);
+  res.json(d1SessionPayload(row, session));
+}
+
+async function d1Logout(req, res) {
+  const token = getBearerToken(req);
+  if (token) {
+    try {
+      const db = await ensureD1();
+      await db.prepare("DELETE FROM sessions WHERE token = ?").bind(token).run();
+    } catch {}
+  }
+  res.status(204).end();
+}
+
+async function d1ForgotPassword(req, res) {
+  return res.status(503).json({
+    error:
+      "ระบบลืมรหัสผ่านต้องใช้ Supabase Auth (ยังไม่ได้ตั้งค่า SUPABASE_URL, SUPABASE_ANON_KEY)",
+  });
+}
+
+async function d1ResetPassword(req, res) {
+  return res.status(400).json({
+    error: "ลิงก์ตั้งรหัสผ่านไม่ถูกต้องหรือหมดอายุ (โหมดสำรองไม่รองรับอีเมล)",
+  });
+}
+
+async function d1GetMe(req, res) {
+  const auth = await requireD1User(req, res);
+  if (!auth) return;
+  res.json(d1PublicUser(auth.user));
+}
+
+async function d1UpdateMe(req, res) {
+  const auth = await requireD1User(req, res);
+  if (!auth) return;
+
+  const body = req.body || {};
+  let name = auth.user.name || "";
+  let birthDate = auth.user.birth_date || "";
+  let weight = auth.user.weight === undefined ? null : auth.user.weight;
+  let height = auth.user.height === undefined ? null : auth.user.height;
+  let goal = auth.user.goal || "";
+
+  if (body.name !== undefined) {
+    const value = String(body.name).trim();
+    if (value === "") return res.status(400).json({ error: "กรุณากรอกชื่อ" });
+    name = value.slice(0, 80);
+  }
+  if (body.birthDate !== undefined) {
+    const value = String(body.birthDate).trim();
+    if (value !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return res.status(400).json({ error: "กรุณากรอกวันเกิดในรูปแบบ ปี-เดือน-วัน" });
+    }
+    birthDate = value;
+  }
+  if (body.weight !== undefined) {
+    weight =
+      body.weight === "" || body.weight === null ? null : Number(body.weight);
+    if (weight !== null && (!Number.isFinite(weight) || weight <= 0 || weight > 500)) {
+      return res.status(400).json({ error: "น้ำหนักต้องอยู่ระหว่าง 1-500 กิโลกรัม" });
+    }
+  }
+  if (body.height !== undefined) {
+    height =
+      body.height === "" || body.height === null ? null : Number(body.height);
+    if (height !== null && (!Number.isFinite(height) || height < 30 || height > 300)) {
+      return res.status(400).json({ error: "ส่วนสูงต้องอยู่ระหว่าง 30-300 เซนติเมตร" });
+    }
+  }
+  if (body.goal !== undefined) {
+    goal = String(body.goal).trim().slice(0, 120);
+  }
+
+  await auth.db
+    .prepare(
+      "UPDATE users SET name = ?, birth_date = ?, weight = ?, height = ?, goal = ? WHERE id = ?"
+    )
+    .bind(name, birthDate || null, weight, height, goal, auth.user.id)
+    .run();
+
+  const updated = await auth.db
+    .prepare(
+      "SELECT id, email, name, birth_date, weight, height, goal, created_at FROM users WHERE id = ?"
+    )
+    .bind(auth.user.id)
+    .first();
+  res.json(d1PublicUser(updated || auth.user));
+}
+
+async function d1GetExercises(req, res) {
+  const auth = await requireD1User(req, res);
+  if (!auth) return;
+
+  const type = String(req.query.type ?? "").trim();
+  if (type !== "" && !EXERCISE_TYPES.has(type)) {
+    return res.status(400).json({ error: "ประเภทกิจกรรมไม่ถูกต้อง" });
+  }
+
+  const result = type
+    ? await auth.db
+        .prepare(
+          "SELECT * FROM exercises WHERE user_id = ? AND type = ? ORDER BY date DESC, created_at DESC"
+        )
+        .bind(auth.user.id, type)
+        .all()
+    : await auth.db
+        .prepare("SELECT * FROM exercises WHERE user_id = ? ORDER BY date DESC, created_at DESC")
+        .bind(auth.user.id)
+        .all();
+
+  const rows = Array.isArray(result.results) ? result.results : [];
+  res.json(rows.map(d1ExerciseFromRow));
+}
+
+async function d1PostExercises(req, res) {
+  const auth = await requireD1User(req, res);
+  if (!auth) return;
+
+  const body = req.body || {};
+
+  const type = String(body.type ?? "").trim();
+  if (!EXERCISE_TYPES.has(type)) {
+    return res.status(400).json({ error: "กรุณาเลือกประเภทกิจกรรม" });
+  }
+
+  const date = String(body.date ?? "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
+    return res.status(400).json({ error: "กรุณากรอกวันที่ให้ถูกต้อง" });
+  }
+
+  const minutes = Number(body.minutes);
+  if (!Number.isFinite(minutes) || minutes < 1 || minutes > 1440) {
+    return res.status(400).json({ error: "กรุณากรอกเวลาเป็นนาที (1-1440)" });
+  }
+
+  let distanceKm = null;
+  if (body.distanceKm !== undefined && body.distanceKm !== null && body.distanceKm !== "") {
+    distanceKm = Number(body.distanceKm);
+    if (!Number.isFinite(distanceKm) || distanceKm < 0 || distanceKm > 1000) {
+      return res.status(400).json({ error: "ระยะทางต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไป" });
+    }
+  }
+
+  let steps = null;
+  if (body.steps !== undefined && body.steps !== null && body.steps !== "") {
+    steps = Number(body.steps);
+    if (!Number.isInteger(steps) || steps < 0 || steps > 1000000) {
+      return res.status(400).json({ error: "จำนวนก้าวต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป" });
+    }
+  }
+
+  let route = null;
+  if (body.route !== undefined && body.route !== null) {
+    if (!Array.isArray(body.route)) {
+      return res.status(400).json({ error: "ข้อมูลเส้นทางไม่ถูกต้อง" });
+    }
+    if (body.route.length > 5000) {
+      return res.status(400).json({ error: "ข้อมูลเส้นทางยาวเกินไป" });
+    }
+    if (body.route.length > 0) {
+      const points = [];
+      for (const pair of body.route) {
+        if (!Array.isArray(pair) || pair.length !== 2) {
+          return res.status(400).json({ error: "ข้อมูลเส้นทางไม่ถูกต้อง" });
+        }
+        const lat = Number(pair[0]);
+        const lon = Number(pair[1]);
+        if (
+          !Number.isFinite(lat) ||
+          lat < -90 ||
+          lat > 90 ||
+          !Number.isFinite(lon) ||
+          lon < -180 ||
+          lon > 180
+        ) {
+          return res.status(400).json({ error: "พิกัดในเส้นทางไม่ถูกต้อง" });
+        }
+        points.push([
+          Math.round(lat * 1000000) / 1000000,
+          Math.round(lon * 1000000) / 1000000,
+        ]);
+      }
+      route = points;
+    }
+  }
+
+  const row = await auth.db
+    .prepare(
+      "INSERT INTO exercises (user_id, type, date, minutes, distance_km, steps, note, route, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *"
+    )
+    .bind(
+      auth.user.id,
+      type,
+      date,
+      Math.round(minutes),
+      distanceKm,
+      steps,
+      String(body.note ?? "").trim().slice(0, 200),
+      route ? JSON.stringify(route) : null,
+      new Date().toISOString()
+    )
+    .first();
+
+  if (!row) throw httpError(502, "บันทึกประวัติการออกกำลังกายไม่สำเร็จ");
+  res.status(201).json(d1ExerciseFromRow(row));
+}
+
+async function d1DeleteExercise(req, res) {
+  const auth = await requireD1User(req, res);
+  if (!auth) return;
+
+  const id = String(req.params.id ?? "").trim();
+  if (!/^\d+$/.test(id)) {
+    return res.status(400).json({ error: "รหัสประวัติไม่ถูกต้อง" });
+  }
+
+  const row = await auth.db
+    .prepare("DELETE FROM exercises WHERE id = ? AND user_id = ? RETURNING id")
+    .bind(Number(id), auth.user.id)
+    .first();
+  if (!row) {
+    return res.status(404).json({ error: "ไม่พบประวัติการออกกำลังกายนี้" });
+  }
+  res.status(204).end();
 }
 
 // ---- สมัครสมาชิก / เข้าสู่ระบบ / ออกจากระบบ / ลืมรหัสผ่าน (Supabase Auth) ----
@@ -237,6 +735,7 @@ async function sessionResponse(session) {
 
 app.post(
   "/api/register",
+  d1Only(d1Register),
   asyncRoute(async (req, res) => {
     const body = req.body || {};
     const email = String(body.email ?? "").trim().toLowerCase();
@@ -275,6 +774,7 @@ app.post(
 
 app.post(
   "/api/login",
+  d1Only(d1Login),
   asyncRoute(async (req, res) => {
     const body = req.body || {};
     const email = String(body.email ?? "").trim().toLowerCase();
@@ -300,6 +800,7 @@ app.post(
 
 app.post(
   "/api/refresh",
+  d1Only(d1Refresh),
   asyncRoute(async (req, res) => {
     const body = req.body || {};
     const refreshToken = String(body.refreshToken ?? "");
@@ -324,6 +825,7 @@ app.post(
 
 app.post(
   "/api/logout",
+  d1Only(d1Logout),
   asyncRoute(async (req, res) => {
     const token = getBearerToken(req);
     if (token) {
@@ -337,6 +839,7 @@ app.post(
 
 app.post(
   "/api/forgot-password",
+  d1Only(d1ForgotPassword),
   asyncRoute(async (req, res) => {
     const body = req.body || {};
     const email = String(body.email ?? "").trim().toLowerCase();
@@ -364,6 +867,7 @@ app.post(
 
 app.post(
   "/api/reset-password",
+  d1Only(d1ResetPassword),
   asyncRoute(async (req, res) => {
     const token = getBearerToken(req);
     if (!token) {
@@ -396,6 +900,7 @@ app.post(
 
 app.get(
   "/api/me",
+  d1Only(d1GetMe),
   asyncRoute(async (req, res) => {
     const auth = await requireUser(req, res);
     if (!auth) return;
@@ -406,6 +911,7 @@ app.get(
 
 app.put(
   "/api/me",
+  d1Only(d1UpdateMe),
   asyncRoute(async (req, res) => {
     const auth = await requireUser(req, res);
     if (!auth) return;
@@ -485,6 +991,7 @@ app.put(
 
 app.get(
   "/api/exercises",
+  d1Only(d1GetExercises),
   asyncRoute(async (req, res) => {
     const auth = await requireUser(req, res);
     if (!auth) return;
@@ -495,7 +1002,7 @@ app.get(
     }
 
     const query = {
-      select: "id,type,date,minutes,distance_km,steps,note,created_at",
+      select: "id,type,date,minutes,distance_km,steps,note,route,created_at",
       user_id: "eq." + auth.user.id,
       order: "date.desc,created_at.desc",
     };
@@ -506,7 +1013,15 @@ app.get(
       query,
     });
 
-    if (!result.ok) throw httpError(502, "โหลดประวัติการออกกำลังกายไม่สำเร็จ");
+    if (!result.ok) {
+      if (isMissingTableResult(result)) {
+        throw httpError(
+          503,
+          "ยังไม่ได้สร้างตาราง exercises ใน Supabase — กรุณารันไฟล์ database/supabase.sql ใน Supabase SQL Editor"
+        );
+      }
+      throw httpError(502, "โหลดประวัติการออกกำลังกายไม่สำเร็จ");
+    }
     const rows = Array.isArray(result.data) ? result.data : [];
     res.json(rows.map(exerciseFromRow));
   })
@@ -514,6 +1029,7 @@ app.get(
 
 app.post(
   "/api/exercises",
+  d1Only(d1PostExercises),
   asyncRoute(async (req, res) => {
     const auth = await requireUser(req, res);
     if (!auth) return;
@@ -551,6 +1067,38 @@ app.post(
       }
     }
 
+    let route = null;
+    if (body.route !== undefined && body.route !== null) {
+      if (!Array.isArray(body.route)) {
+        return res.status(400).json({ error: "ข้อมูลเส้นทางไม่ถูกต้อง" });
+      }
+      if (body.route.length > 5000) {
+        return res.status(400).json({ error: "ข้อมูลเส้นทางยาวเกินไป" });
+      }
+      if (body.route.length > 0) {
+        const points = [];
+        for (const pair of body.route) {
+          if (!Array.isArray(pair) || pair.length !== 2) {
+            return res.status(400).json({ error: "ข้อมูลเส้นทางไม่ถูกต้อง" });
+          }
+          const lat = Number(pair[0]);
+          const lon = Number(pair[1]);
+          if (
+            !Number.isFinite(lat) ||
+            lat < -90 ||
+            lat > 90 ||
+            !Number.isFinite(lon) ||
+            lon < -180 ||
+            lon > 180
+          ) {
+            return res.status(400).json({ error: "พิกัดในเส้นทางไม่ถูกต้อง" });
+          }
+          points.push([Math.round(lat * 1000000) / 1000000, Math.round(lon * 1000000) / 1000000]);
+        }
+        route = points;
+      }
+    }
+
     const result = await supabaseRequest("/rest/v1/exercises", {
       method: "POST",
       token: auth.token,
@@ -563,13 +1111,52 @@ app.post(
         distance_km: distanceKm,
         steps,
         note: String(body.note ?? "").trim().slice(0, 200),
+        route,
       },
     });
 
-    if (!result.ok) throw httpError(502, "บันทึกประวัติการออกกำลังกายไม่สำเร็จ");
+    if (!result.ok) {
+      if (isMissingTableResult(result)) {
+        throw httpError(
+          503,
+          "ยังไม่ได้สร้างตาราง exercises ใน Supabase — กรุณารันไฟล์ database/supabase.sql ใน Supabase SQL Editor"
+        );
+      }
+      throw httpError(502, "บันทึกประวัติการออกกำลังกายไม่สำเร็จ");
+    }
     const row = Array.isArray(result.data) ? result.data[0] : null;
     if (!row) throw httpError(502, "บันทึกประวัติการออกกำลังกายไม่สำเร็จ");
     res.status(201).json(exerciseFromRow(row));
+  })
+);
+
+app.delete(
+  "/api/exercises/:id",
+  d1Only(d1DeleteExercise),
+  asyncRoute(async (req, res) => {
+    const auth = await requireUser(req, res);
+    if (!auth) return;
+
+    const id = String(req.params.id ?? "").trim();
+    if (!/^\d+$/.test(id)) {
+      return res.status(400).json({ error: "รหัสประวัติไม่ถูกต้อง" });
+    }
+
+    const result = await supabaseRequest("/rest/v1/exercises", {
+      method: "DELETE",
+      token: auth.token,
+      query: { id: "eq." + id, user_id: "eq." + auth.user.id },
+      headers: { Prefer: "return=representation" },
+    });
+
+    if (!result.ok) throw httpError(502, "ลบประวัติการออกกำลังกายไม่สำเร็จ");
+
+    const rows = Array.isArray(result.data) ? result.data : [];
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "ไม่พบประวัติการออกกำลังกายนี้" });
+    }
+
+    res.status(204).end();
   })
 );
 
