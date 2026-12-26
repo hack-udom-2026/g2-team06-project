@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เข้าสู่ระบบและบัญชีของฉัน - YALA ACTIVE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <nav aria-label="เมนูหลัก">
+    <a class="brand" href="index.html">🏃 YALA <span>ACTIVE</span></a>
+    <div class="menu">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="walk.html">เดิน</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#stats">สถิติ</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+      <a href="login.html" aria-current="page">เข้าสู่ระบบ</a>
+      <a class="cta" href="index.html#join">เริ่มต้นเลย</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="page-hero" id="account">
+      <h2>เข้าสู่ระบบและบัญชีของฉัน</h2>
+      <p class="subtitle">สมัครสมาชิก เข้าสู่ระบบ แก้ไขข้อมูลส่วนตัว บันทึกประวัติการออกกำลังกาย และดูสถิติการเดินย้อนหลัง</p>
+    </section>
+
+    <section id="auth-section" class="auth-box">
+      <div class="auth-tabs" role="tablist" aria-label="เลือกแบบฟอร์ม">
+        <button type="button" class="chip active" data-auth-tab="login">🔑 เข้าสู่ระบบ</button>
+        <button type="button" class="chip" data-auth-tab="register">📝 สมัครสมาชิก</button>
+        <button type="button" class="chip" data-auth-tab="forgot">❓ ลืมรหัสผ่าน</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <h3>เข้าสู่ระบบ</h3>
+        <label for="login-username">ชื่อผู้ใช้</label>
+        <input id="login-username" name="username" type="text" autocomplete="username" required>
+        <label for="login-password">รหัสผ่าน</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="btn-primary" type="submit">เข้าสู่ระบบ</button>
+        <p class="auth-message" id="login-message" role="status"></p>
+      </form>
+
+      <form id="register-form" class="auth-form" hidden>
+        <h3>สมัครสมาชิก</h3>
+        <label for="register-username">ชื่อผู้ใช้ (อังกฤษหรือตัวเลข 3-30 ตัว ไม่มีเว้นวรรค)</label>
+        <input id="register-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="30" required>
+        <label for="register-name">ชื่อที่ต้องการให้แสดง</label>
+        <input id="register-name" name="name" type="text" maxlength="80" placeholder="เช่น สมหญิง ใจดี">
+        <label for="register-password">รหัสผ่าน (อย่างน้อย 4 ตัวอักษร)</label>
+        <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="4" required>
+        <button class="btn-primary" type="submit">สมัครสมาชิก</button>
+        <p class="auth-message" id="register-message" role="status"></p>
+      </form>
+
+      <form id="forgot-form" class="auth-form" hidden>
+        <h3>ลืมรหัสผ่าน</h3>
+        <p class="auth-hint">เว็บนี้ยังไม่มีระบบอีเมล กรอกชื่อผู้ใช้แล้วตั้งรหัสผ่านใหม่ได้เลย</p>
+        <label for="forgot-username">ชื่อผู้ใช้</label>
+        <input id="forgot-username" name="username" type="text" autocomplete="username" required>
+        <label for="forgot-password">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+        <input id="forgot-password" name="newPassword" type="password" autocomplete="new-password" minlength="4" required>
+        <button class="btn-primary" type="submit">ตั้งรหัสผ่านใหม่</button>
+        <p class="auth-message" id="forgot-message" role="status"></p>
+      </form>
+    </section>
+
+    <section id="account-section" hidden>
+      <div class="account-head">
+        <h2>สวัสดี <span id="welcome-name"></span> 👋</h2>
+        <button id="logout-button" type="button" class="btn-ghost">🚪 ออกจากระบบ</button>
+      </div>
+
+      <div class="account-grid">
+        <form id="profile-form" class="auth-form card">
+          <h3>✏️ แก้ไขข้อมูลส่วนตัว</h3>
+          <label for="profile-name">ชื่อ-นามสกุล</label>
+          <input id="profile-name" name="name" type="text" maxlength="80" required>
+          <label for="profile-birthdate">วันเกิด</label>
+          <input id="profile-birthdate" name="birthDate" type="date">
+          <label for="profile-weight">น้ำหนัก (กิโลกรัม)</label>
+          <input id="profile-weight" name="weight" type="number" min="1" max="500" step="0.1">
+          <label for="profile-height">ส่วนสูง (เซนติเมตร)</label>
+          <input id="profile-height" name="height" type="number" min="30" max="300" step="0.1">
+          <label for="profile-goal">เป้าหมายการออกกำลังกาย</label>
+          <input id="profile-goal" name="goal" type="text" maxlength="120" placeholder="เช่น วิ่งวันละ 30 นาที">
+          <button type="submit" class="btn-primary">บันทึกข้อมูลส่วนตัว</button>
+          <p class="auth-message" id="profile-message" role="status"></p>
+        </form>
+
+        <form id="exercise-form" class="auth-form card">
+          <h3>🏃 บันทึกประวัติการออกกำลังกาย</h3>
+          <label for="exercise-type">ประเภทกิจกรรม</label>
+          <select id="exercise-type" name="type" required>
+            <option value="walk">🚶 เดิน</option>
+            <option value="run">🏃 วิ่ง</option>
+            <option value="cycle">🚴 ปั่นจักรยาน</option>
+            <option value="fitness">🏋️ ฟิตเนส</option>
+            <option value="swim">🏊 ว่ายน้ำ</option>
+            <option value="aerobics">💃 เต้นแอโรบิก</option>
+            <option value="other">🤸 อื่น ๆ</option>
+          </select>
+          <label for="exercise-date">วันที่</label>
+          <input id="exercise-date" name="date" type="date" required>
+          <label for="exercise-minutes">เวลา (นาที)</label>
+          <input id="exercise-minutes" name="minutes" type="number" min="1" max="1440" required>
+          <label for="exercise-distance">ระยะทาง (กิโลเมตร)</label>
+          <input id="exercise-distance" name="distanceKm" type="number" min="0" step="0.01">
+          <label for="exercise-steps">จำนวนก้าว (สำหรับการเดิน)</label>
+          <input id="exercise-steps" name="steps" type="number" min="0" step="1">
+          <label for="exercise-note">บันทึกเพิ่มเติม</label>
+          <input id="exercise-note" name="note" type="text" maxlength="200" placeholder="เช่น เดินรอบสวนขวัญเมือง 3 รอบ">
+          <button type="submit" class="btn-primary">บันทึกการออกกำลังกาย</button>
+          <p class="auth-message" id="exercise-message" role="status"></p>
+        </form>
+      </div>
+
+      <div class="account-block">
+        <h3>🚶 สถิติการเดินย้อนหลัง</h3>
+        <p class="walk-cta"><a href="walk.html">🚶 เริ่มเดินติดตามด้วย GPS →</a></p>
+        <div class="stats walk-stats">
+          <div><strong id="walk-total-sessions">0</strong><span>ครั้งที่เดิน</span></div>
+          <div><strong id="walk-total-steps">0</strong><span>ก้าวรวม</span></div>
+          <div><strong id="walk-total-km">0</strong><span>กิโลเมตรรวม</span></div>
+          <div><strong id="walk-total-minutes">0</strong><span>นาทีรวม</span></div>
+        </div>
+        <h4>แยกตามวัน</h4>
+        <ul id="walk-history" class="history-list"></ul>
+        <p id="walk-empty" class="note">ยังไม่มีประวัติการเดิน ลองบันทึกการเดินครั้งแรกของคุณก่อนนะ</p>
+      </div>
+
+      <div class="account-block">
+        <h3>📋 ประวัติการออกกำลังกายทั้งหมด</h3>
+        <ul id="exercise-history" class="history-list"></ul>
+        <p id="exercise-empty" class="note">ยังไม่มีประวัติการออกกำลังกาย</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="footer-brand">🏃 YALA ACTIVE</p>
+    <p>สุขภาพดี เริ่มต้นได้ที่ตัวคุณ</p>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+    </div>
+    <p class="copyright">© 2026 YALA ACTIVE · จัดทำโดยนักเรียนค่ายสร้างเว็บ จังหวัดยะลา</p>
+  </footer>
+
+  <button id="top-button" aria-label="กลับขึ้นด้านบน">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

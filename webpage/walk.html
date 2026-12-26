@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เริ่มเดินและติดตามเส้นทางด้วย GPS - YALA ACTIVE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <nav aria-label="เมนูหลัก">
+    <a class="brand" href="index.html">🏃 YALA <span>ACTIVE</span></a>
+    <div class="menu">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="walk.html" aria-current="page">เดิน</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#stats">สถิติ</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+      <a href="login.html">เข้าสู่ระบบ</a>
+      <a class="cta" href="index.html#join">เริ่มต้นเลย</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="page-hero" id="walk">
+      <h2>🚶 เดินออกกำลังกาย (ติดตามด้วย GPS)</h2>
+      <p class="subtitle">กดปุ่มเริ่มเดิน เว็บไซต์จะขออนุญาตเข้าถึงตำแหน่งของคุณ แสดงตำแหน่งบนแผนที่ วาดเส้นทางที่เดินจริง พร้อมระยะทาง เวลา และจำนวนก้าวจากเซนเซอร์การเคลื่อนไหว (เมื่ออุปกรณ์รองรับ)</p>
+    </section>
+
+    <section class="walk-panel">
+      <div class="walk-live-stats">
+        <div><strong id="walk-distance">0 ม.</strong><span>ระยะทางที่เดิน</span></div>
+        <div><strong id="walk-steps">0</strong><span id="walk-steps-label">จำนวนก้าว</span></div>
+        <div><strong id="walk-time">00:00</strong><span>เวลาเดิน</span></div>
+        <div><strong id="walk-status">ยังไม่เริ่ม</strong><span>สถานะ</span></div>
+      </div>
+
+      <div class="walk-actions">
+        <button id="walk-start-button" type="button" class="btn-primary">🚶 เริ่มเดิน</button>
+        <button id="walk-pause-button" type="button" class="btn-ghost" hidden>⏸️ หยุดชั่วคราว</button>
+        <button id="walk-stop-button" type="button" class="btn-ghost" hidden>⏹️ สิ้นสุดการเดิน</button>
+      </div>
+      <p id="walk-message" class="auth-message" role="status"></p>
+
+      <div id="walk-map" class="walk-map">
+        <div id="walk-tiles" class="walk-tiles" aria-hidden="true"></div>
+        <svg id="walk-overlay" class="walk-overlay" aria-hidden="true"></svg>
+        <p id="walk-map-hint" class="walk-map-hint">📍 กด "เริ่มเดิน" แล้วอนุญาตตำแหน่ง เพื่อแสดงแผนที่และเส้นทางที่คุณเดิน</p>
+        <div class="walk-zoom">
+          <button id="walk-zoom-in" type="button" aria-label="ขยายแผนที่">＋</button>
+          <button id="walk-zoom-out" type="button" aria-label="ย่อแผนที่">－</button>
+        </div>
+        <a class="walk-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" aria-label="ข้อมูลแผนที่จาก OpenStreetMap">© OpenStreetMap</a>
+      </div>
+
+      <div id="walk-save-panel" class="walk-save" hidden>
+        <h3>💾 บันทึกประวัติการเดิน</h3>
+        <p id="walk-save-summary" class="walk-save-summary"></p>
+        <label class="walk-consent" for="walk-consent">
+          <input id="walk-consent" type="checkbox">
+          <span>ฉันยินยอมให้บันทึกประวัติการเดินครั้งนี้ลงบัญชีของฉัน</span>
+        </label>
+        <div class="walk-save-actions">
+          <button id="walk-save-button" type="button" class="btn-primary" disabled>บันทึกประวัติการเดิน</button>
+          <button id="walk-discard-button" type="button" class="btn-ghost">ไม่บันทึก</button>
+        </div>
+        <p id="walk-save-login-tip" class="auth-hint" hidden>ต้องเข้าสู่ระบบก่อนจึงจะบันทึกประวัติได้ — <a href="login.html">ไปหน้าเข้าสู่ระบบ</a></p>
+        <p id="walk-save-message" class="auth-message" role="status"></p>
+      </div>
+
+      <p class="note">ดูประวัติการเดินและสถิติย้อนหลังได้ที่ <a href="login.html">หน้าเข้าสู่ระบบ</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p class="footer-brand">🏃 YALA ACTIVE</p>
+    <p>สุขภาพดี เริ่มต้นได้ที่ตัวคุณ</p>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+    </div>
+    <p class="copyright">© 2026 YALA ACTIVE · จัดทำโดยนักเรียนค่ายสร้างเว็บ จังหวัดยะลา</p>
+  </footer>
+
+  <button id="top-button" aria-label="กลับขึ้นด้านบน">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

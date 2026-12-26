@@ -1035,3 +1035,492 @@ footer p {
     font-size: 1.25rem;
   }
 }
+
+/* ---- หน้า login: เข้าสู่ระบบและบัญชีของฉัน ---- */
+
+.auth-box {
+  max-width: 720px;
+  margin: 0 auto 40px;
+  padding: 30px 28px;
+  background: rgba(18, 49, 95, 0.65);
+  border: 1px solid rgba(159, 216, 255, 0.22);
+  border-radius: 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+}
+
+.auth-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.auth-form h3 {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 1.45rem;
+  color: #ffffff;
+}
+
+.auth-form label {
+  margin-top: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #d6e9ff;
+}
+
+.auth-form input,
+.auth-form select {
+  font-family: inherit;
+  font-size: 1.05rem;
+  padding: 11px 18px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  outline: none;
+  color: var(--navy);
+  background: #ffffff;
+}
+
+.auth-form input:focus,
+.auth-form select:focus {
+  border-color: var(--blue);
+}
+
+.auth-form .btn-primary {
+  margin-top: 16px;
+  font-size: 1.15rem;
+  padding: 14px 32px;
+}
+
+.auth-hint {
+  margin: 0 0 6px;
+  text-align: center;
+  color: #a9c3e8;
+  font-size: 0.95rem;
+}
+
+.auth-message {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.auth-message.error {
+  color: #ffb086;
+}
+
+.auth-message.success {
+  color: #8ef0b5;
+}
+
+.account-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.account-head h2 {
+  margin: 0;
+  text-align: left;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.account-head .btn-ghost {
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  padding: 10px 26px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-bottom: 44px;
+}
+
+.account-grid .card {
+  padding: 24px 22px;
+  text-align: left;
+}
+
+.account-grid .card:hover {
+  transform: none;
+}
+
+.account-grid .card h3 {
+  color: var(--navy);
+  font-size: 1.25rem;
+}
+
+.account-grid .card label {
+  color: var(--navy);
+  margin-top: 4px;
+}
+
+.account-grid .card .auth-message.error {
+  color: #b23c00;
+}
+
+.account-grid .card .auth-message.success {
+  color: #15803d;
+}
+
+.account-block {
+  margin-bottom: 48px;
+}
+
+.account-block h3 {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+  color: #ffffff;
+}
+
+.account-block h4 {
+  margin: 22px 0 10px;
+  font-size: 1.15rem;
+  color: #d6e9ff;
+}
+
+.account-block .stats {
+  margin-bottom: 4px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 12px 18px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.30);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.history-date {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.history-meta {
+  color: var(--text);
+}
+
+.history-note {
+  color: var(--text);
+  font-weight: 400;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 760px) {
+  .auth-box {
+    padding: 22px 16px;
+  }
+
+  .account-head {
+    justify-content: center;
+  }
+
+  .account-head h2 {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ---- หน้าเดิน: ติดตามเส้นทางด้วย GPS ---- */
+
+[hidden] {
+  display: none !important;
+}
+
+.walk-cta a {
+  color: var(--sky);
+  font-weight: 700;
+}
+
+.walk-panel {
+  max-width: 900px;
+  margin: 0 auto 60px;
+}
+
+.walk-live-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 24px 20px;
+  background: #12315f;
+  border: 1px solid rgba(159, 216, 255, 0.25);
+  border-radius: 24px;
+  margin-bottom: 20px;
+}
+
+.walk-live-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.walk-live-stats strong {
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.walk-live-stats span {
+  color: #9fd8ff;
+  font-size: 0.95rem;
+}
+
+.walk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 18px 0 6px;
+}
+
+.walk-actions .btn-primary,
+.walk-actions .btn-ghost {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.walk-map {
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(159, 216, 255, 0.25);
+  background:
+    linear-gradient(135deg, rgba(53, 196, 245, 0.12), rgba(249, 115, 22, 0.10)),
+    #0d2a55;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+}
+
+.walk-tiles {
+  position: absolute;
+  inset: 0;
+}
+
+.walk-tiles img {
+  position: absolute;
+  width: 256px;
+  height: 256px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.walk-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.walk-line {
+  fill: none;
+  stroke: #f97316;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.walk-marker-ring {
+  fill: rgba(53, 196, 245, 0.25);
+}
+
+.walk-marker {
+  fill: #0f8fe8;
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+
+.walk-map-hint {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #cfe6ff;
+  font-weight: 600;
+  z-index: 1;
+}
+
+.walk-zoom {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2;
+}
+
+.walk-zoom button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-family: inherit;
+  border-radius: 12px;
+  border: 1px solid rgba(159, 216, 255, 0.35);
+  background: rgba(8, 26, 57, 0.88);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.walk-zoom button:hover {
+  transform: none;
+  box-shadow: none;
+  background: rgba(18, 49, 95, 0.95);
+}
+
+.walk-attribution {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 2;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--navy);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 2px 8px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.walk-save {
+  margin-top: 24px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30);
+}
+
+.walk-save h3 {
+  margin: 0 0 8px;
+  text-align: center;
+  color: var(--navy);
+  font-size: 1.35rem;
+}
+
+.walk-save-summary {
+  margin: 0 0 14px;
+  text-align: center;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.walk-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.walk-consent input {
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  accent-color: var(--orange);
+}
+
+.walk-save-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.walk-save-actions .btn-primary,
+.walk-save-actions .btn-ghost {
+  font-family: inherit;
+  cursor: pointer;
+  font-size: 1.05rem;
+  padding: 12px 30px;
+}
+
+.walk-save-actions .btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.walk-save .auth-hint {
+  margin-top: 12px;
+  color: var(--text);
+}
+
+.walk-save .auth-hint a {
+  color: #0b76b8;
+  font-weight: 700;
+}
+
+.walk-save .auth-message.error {
+  color: #b23c00;
+}
+
+.walk-save .auth-message.success {
+  color: #15803d;
+}
+
+@media (max-width: 760px) {
+  .walk-live-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .walk-map {
+    height: 340px;
+  }
+}
+
+@media (max-width: 480px) {
+  .walk-live-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .walk-map {
+    height: 300px;
+  }
+}
