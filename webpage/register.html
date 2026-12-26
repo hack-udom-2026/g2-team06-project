@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>สมัครสมาชิก - YALA ACTIVE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <nav aria-label="เมนูหลัก">
+    <a class="brand" href="index.html">🏃 YALA <span>ACTIVE</span></a>
+    <div class="menu">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="walk.html">เดิน</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#stats">สถิติ</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+      <a href="login.html">เข้าสู่ระบบ</a>
+      <a class="cta" href="index.html#join">เริ่มต้นเลย</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="page-hero" id="register">
+      <h2>สมัครสมาชิก</h2>
+      <p class="subtitle">สร้างบัญชี YALA ACTIVE เพื่อบันทึกประวัติการออกกำลังกายและดูสถิติการเดินย้อนหลังของตัวเอง</p>
+    </section>
+
+    <section class="auth-box">
+      <form id="register-form" class="auth-form">
+        <h3>📝 สมัครสมาชิก</h3>
+        <label for="register-email">อีเมล</label>
+        <input id="register-email" name="email" type="email" autocomplete="email" required>
+        <label for="register-name">ชื่อที่ต้องการให้แสดง</label>
+        <input id="register-name" name="name" type="text" maxlength="80" placeholder="เช่น สมหญิง ใจดี">
+        <label for="register-password">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label>
+        <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+        <label for="register-confirm">ยืนยันรหัสผ่าน</label>
+        <input id="register-confirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" required>
+        <button class="btn-primary" type="submit">สมัครสมาชิก</button>
+        <p class="auth-message" id="register-message" role="status"></p>
+        <p class="auth-links">
+          <a href="login.html">🔑 มีบัญชีแล้ว? เข้าสู่ระบบ</a>
+          <a href="forgot-password.html">❓ ลืมรหัสผ่าน</a>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p class="footer-brand">🏃 YALA ACTIVE</p>
+    <p>สุขภาพดี เริ่มต้นได้ที่ตัวคุณ</p>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+    </div>
+    <p class="copyright">© 2026 YALA ACTIVE · จัดทำโดยนักเรียนค่ายสร้างเว็บ จังหวัดยะลา</p>
+  </footer>
+
+  <button id="top-button" aria-label="กลับขึ้นด้านบน">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

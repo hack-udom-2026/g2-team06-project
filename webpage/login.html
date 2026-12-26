@@ -26,53 +26,32 @@
   <main id="main">
     <section class="page-hero" id="account">
       <h2>เข้าสู่ระบบและบัญชีของฉัน</h2>
-      <p class="subtitle">สมัครสมาชิก เข้าสู่ระบบ แก้ไขข้อมูลส่วนตัว บันทึกประวัติการออกกำลังกาย และดูสถิติการเดินย้อนหลัง</p>
+      <p class="subtitle">เข้าสู่ระบบด้วย Supabase Auth เพื่อจัดการข้อมูลส่วนตัว บันทึกประวัติการออกกำลังกาย และดูสถิติการเดินย้อนหลัง</p>
     </section>
 
     <section id="auth-section" class="auth-box">
-      <div class="auth-tabs" role="tablist" aria-label="เลือกแบบฟอร์ม">
-        <button type="button" class="chip active" data-auth-tab="login">🔑 เข้าสู่ระบบ</button>
-        <button type="button" class="chip" data-auth-tab="register">📝 สมัครสมาชิก</button>
-        <button type="button" class="chip" data-auth-tab="forgot">❓ ลืมรหัสผ่าน</button>
-      </div>
-
       <form id="login-form" class="auth-form">
-        <h3>เข้าสู่ระบบ</h3>
-        <label for="login-username">ชื่อผู้ใช้</label>
-        <input id="login-username" name="username" type="text" autocomplete="username" required>
+        <h3>🔑 เข้าสู่ระบบ</h3>
+        <label for="login-email">อีเมล</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" required>
         <label for="login-password">รหัสผ่าน</label>
         <input id="login-password" name="password" type="password" autocomplete="current-password" required>
         <button class="btn-primary" type="submit">เข้าสู่ระบบ</button>
         <p class="auth-message" id="login-message" role="status"></p>
-      </form>
-
-      <form id="register-form" class="auth-form" hidden>
-        <h3>สมัครสมาชิก</h3>
-        <label for="register-username">ชื่อผู้ใช้ (อังกฤษหรือตัวเลข 3-30 ตัว ไม่มีเว้นวรรค)</label>
-        <input id="register-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="30" required>
-        <label for="register-name">ชื่อที่ต้องการให้แสดง</label>
-        <input id="register-name" name="name" type="text" maxlength="80" placeholder="เช่น สมหญิง ใจดี">
-        <label for="register-password">รหัสผ่าน (อย่างน้อย 4 ตัวอักษร)</label>
-        <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="4" required>
-        <button class="btn-primary" type="submit">สมัครสมาชิก</button>
-        <p class="auth-message" id="register-message" role="status"></p>
-      </form>
-
-      <form id="forgot-form" class="auth-form" hidden>
-        <h3>ลืมรหัสผ่าน</h3>
-        <p class="auth-hint">เว็บนี้ยังไม่มีระบบอีเมล กรอกชื่อผู้ใช้แล้วตั้งรหัสผ่านใหม่ได้เลย</p>
-        <label for="forgot-username">ชื่อผู้ใช้</label>
-        <input id="forgot-username" name="username" type="text" autocomplete="username" required>
-        <label for="forgot-password">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
-        <input id="forgot-password" name="newPassword" type="password" autocomplete="new-password" minlength="4" required>
-        <button class="btn-primary" type="submit">ตั้งรหัสผ่านใหม่</button>
-        <p class="auth-message" id="forgot-message" role="status"></p>
+        <p class="auth-links">
+          <a href="register.html">📝 ยังไม่มีบัญชี? สมัครสมาชิก</a>
+          <a href="forgot-password.html">❓ ลืมรหัสผ่าน</a>
+        </p>
       </form>
     </section>
 
     <section id="account-section" hidden>
       <div class="account-head">
-        <h2>สวัสดี <span id="welcome-name"></span> 👋</h2>
+        <div>
+          <p class="account-status">🔓 ตรวจสอบสถานะแล้ว: เข้าสู่ระบบอยู่</p>
+          <h2>สวัสดี <span id="welcome-name"></span> 👋</h2>
+          <p class="account-email" id="account-email"></p>
+        </div>
         <button id="logout-button" type="button" class="btn-ghost">🚪 ออกจากระบบ</button>
       </div>
 

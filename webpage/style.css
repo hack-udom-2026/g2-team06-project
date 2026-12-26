@@ -1524,3 +1524,44 @@ footer p {
     height: 300px;
   }
 }
+
+/* ---- หน้า login / register / forgot: ลิงก์และสถานะบัญชี ---- */
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+  margin: 10px 0 0;
+  font-size: 1rem;
+}
+
+.auth-links a {
+  color: var(--sky);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-links a:hover {
+  text-decoration: underline;
+}
+
+.auth-form .btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.account-status {
+  margin: 0 0 4px;
+  color: #8ef0b5;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.account-email {
+  margin: 4px 0 0;
+  color: #9fd8ff;
+  font-size: 0.98rem;
+}

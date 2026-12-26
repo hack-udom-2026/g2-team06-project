@@ -1,6 +1,117 @@
 // JavaScript: สิ่งที่เกิดขึ้นตอนกด
 
 const AUTH_TOKEN_KEY = "yala_active_token";
+const AUTH_REFRESH_KEY = "yala_active_refresh";
+const AUTH_EXPIRES_KEY = "yala_active_expires";
+
+// ---- ตัวช่วยเรียก API และจัดการเซสชันผู้ใช้ (ไม่เก็บรหัสลับใด ๆ ในไฟล์ฝั่งผู้ใช้) ----
+
+function setAuthMessage(element, text, isError) {
+  element.textContent = text;
+  element.classList.toggle("error", isError === true);
+  element.classList.toggle("success", isError !== true);
+}
+
+function authTokens() {
+  return {
+    token: localStorage.getItem(AUTH_TOKEN_KEY) || "",
+    refreshToken: localStorage.getItem(AUTH_REFRESH_KEY) || "",
+    expiresAt: Number(localStorage.getItem(AUTH_EXPIRES_KEY) || 0),
+  };
+}
+
+function storeAuthSession(data) {
+  if (data.token) localStorage.setItem(AUTH_TOKEN_KEY, data.token);
+  if (data.refreshToken) localStorage.setItem(AUTH_REFRESH_KEY, data.refreshToken);
+  if (data.expiresAt) localStorage.setItem(AUTH_EXPIRES_KEY, String(data.expiresAt));
+}
+
+function clearAuthSession() {
+  localStorage.removeItem(AUTH_TOKEN_KEY);
+  localStorage.removeItem(AUTH_REFRESH_KEY);
+  localStorage.removeItem(AUTH_EXPIRES_KEY);
+}
+
+let refreshInFlight = null;
+
+async function tryRefreshToken() {
+  if (refreshInFlight) return refreshInFlight;
+  const { refreshToken } = authTokens();
+  if (!refreshToken) return false;
+
+  refreshInFlight = fetch("/api/refresh", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refreshToken }),
+  })
+    .then(async (response) => {
+      if (!response.ok) return false;
+      const data = await response.json();
+      if (!data || !data.token) return false;
+      storeAuthSession(data);
+      return true;
+    })
+    .catch(() => false)
+    .finally(() => {
+      refreshInFlight = null;
+    });
+
+  return refreshInFlight;
+}
+
+async function apiRequest(path, options = {}) {
+  const useStoredAuth = options.auth !== false;
+  const explicitToken = options.token || "";
+
+  async function requestOnce() {
+    const headers = { "Content-Type": "application/json" };
+    const token = explicitToken || (useStoredAuth ? authTokens().token : "");
+    if (token) headers.Authorization = "Bearer " + token;
+
+    const response = await fetch("/api/" + path, {
+      method: options.method || "GET",
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+
+    let data = null;
+    if (response.status !== 204) {
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+    }
+
+    return { response, data };
+  }
+
+  if (useStoredAuth) {
+    const tokens = authTokens();
+    if (tokens.refreshToken && tokens.expiresAt && Date.now() > tokens.expiresAt - 30000) {
+      await tryRefreshToken();
+    }
+  }
+
+  let result = await requestOnce();
+
+  if (result.response.status === 401 && useStoredAuth && !explicitToken) {
+    const refreshed = await tryRefreshToken();
+    if (refreshed) result = await requestOnce();
+  }
+
+  if (!result.response.ok) {
+    const error = new Error(
+      result.data && result.data.error
+        ? result.data.error
+        : "เกิดข้อผิดพลาด ลองใหม่อีกครั้ง"
+    );
+    error.status = result.response.status;
+    throw error;
+  }
+
+  return result.data;
+}
 
 // ---- หน้าแรก: เพิ่มกิจกรรม ----
 
@@ -124,12 +235,11 @@ if (quote) {
   }, 5000);
 }
 
-// ---- หน้าบัญชี: สมัครสมาชิก เข้าสู่ระบบ และประวัติการออกกำลังกาย ----
+// ---- หน้าบัญชี: เข้าสู่ระบบ ตรวจสอบสถานะ และประวัติการออกกำลังกาย ----
 
 const loginForm = document.querySelector("#login-form");
 
 if (loginForm) {
-  const TOKEN_KEY = AUTH_TOKEN_KEY;
   const SPORT_LABELS = {
     walk: "🚶 เดิน",
     run: "🏃 วิ่ง",
@@ -142,17 +252,13 @@ if (loginForm) {
 
   const authSection = document.querySelector("#auth-section");
   const accountSection = document.querySelector("#account-section");
-  const authTabs = document.querySelectorAll("[data-auth-tab]");
-  const registerForm = document.querySelector("#register-form");
-  const forgotForm = document.querySelector("#forgot-form");
   const loginMessage = document.querySelector("#login-message");
-  const registerMessage = document.querySelector("#register-message");
-  const forgotMessage = document.querySelector("#forgot-message");
   const profileForm = document.querySelector("#profile-form");
   const profileMessage = document.querySelector("#profile-message");
   const exerciseForm = document.querySelector("#exercise-form");
   const exerciseMessage = document.querySelector("#exercise-message");
   const welcomeName = document.querySelector("#welcome-name");
+  const accountEmail = document.querySelector("#account-email");
   const logoutButton = document.querySelector("#logout-button");
   const profileName = document.querySelector("#profile-name");
   const profileBirthdate = document.querySelector("#profile-birthdate");
@@ -174,68 +280,18 @@ if (loginForm) {
   const exerciseHistory = document.querySelector("#exercise-history");
   const exerciseEmpty = document.querySelector("#exercise-empty");
 
-  let token = localStorage.getItem(TOKEN_KEY) || "";
-
-  async function api(path, options) {
-    const settings = options || {};
-    const headers = { "Content-Type": "application/json" };
-    if (token) headers.Authorization = "Bearer " + token;
-
-    const response = await fetch("/api/" + path, {
-      method: settings.method || "GET",
-      headers,
-      body: settings.body ? JSON.stringify(settings.body) : undefined,
-    });
-
-    let data = null;
-    if (response.status !== 204) {
-      try {
-        data = await response.json();
-      } catch {
-        data = null;
-      }
-    }
-
-    if (!response.ok) {
-      const error = new Error(
-        data && data.error ? data.error : "เกิดข้อผิดพลาด ลองใหม่อีกครั้ง"
-      );
-      error.status = response.status;
-      throw error;
-    }
-
-    return data;
-  }
-
-  function setMessage(element, text, isError) {
-    element.textContent = text;
-    element.classList.toggle("error", isError === true);
-    element.classList.toggle("success", isError !== true);
-  }
-
   function showAuthSection() {
     authSection.hidden = false;
     accountSection.hidden = true;
   }
 
-  function switchAuthTab(name) {
-    authTabs.forEach((tab) => {
-      tab.classList.toggle("active", tab.dataset.authTab === name);
-    });
-    loginForm.hidden = name !== "login";
-    registerForm.hidden = name !== "register";
-    forgotForm.hidden = name !== "forgot";
-  }
-
   function handleAuthError(error, messageElement) {
     if (error.status === 401) {
-      token = "";
-      localStorage.removeItem(TOKEN_KEY);
+      clearAuthSession();
       showAuthSection();
-      switchAuthTab("login");
-      setMessage(loginMessage, "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง", true);
+      setAuthMessage(loginMessage, "เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง", true);
     } else {
-      setMessage(messageElement, error.message, true);
+      setAuthMessage(messageElement, error.message, true);
     }
   }
 
@@ -256,7 +312,8 @@ if (loginForm) {
   }
 
   function fillProfile(user) {
-    welcomeName.textContent = user.name || user.username;
+    welcomeName.textContent = user.name || user.email;
+    accountEmail.textContent = user.email || "";
     profileName.value = user.name || "";
     profileBirthdate.value = user.birthDate || "";
     profileWeight.value =
@@ -381,94 +438,43 @@ if (loginForm) {
 
   async function loadAccount() {
     try {
-      const [user, exercises] = await Promise.all([api("me"), api("exercises")]);
+      const [user, exercises] = await Promise.all([
+        apiRequest("me"),
+        apiRequest("exercises"),
+      ]);
       fillProfile(user);
       renderWalkStats(exercises);
       renderExerciseHistory(exercises);
       authSection.hidden = true;
       accountSection.hidden = false;
     } catch (error) {
-      authSection.hidden = false;
-      accountSection.hidden = true;
-      switchAuthTab("login");
+      showAuthSection();
       if (error.status === 401) {
-        token = "";
-        localStorage.removeItem(TOKEN_KEY);
-        setMessage(loginMessage, "กรุณาเข้าสู่ระบบอีกครั้ง", true);
+        clearAuthSession();
+        setAuthMessage(loginMessage, "กรุณาเข้าสู่ระบบอีกครั้ง", true);
       } else {
-        setMessage(loginMessage, error.message, true);
+        setAuthMessage(loginMessage, error.message, true);
       }
     }
   }
 
-  authTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      switchAuthTab(tab.dataset.authTab);
-    });
-  });
-
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const username = document.querySelector("#login-username").value.trim();
+    const email = document.querySelector("#login-email").value.trim();
     const password = document.querySelector("#login-password").value;
 
     try {
-      const data = await api("login", {
+      const data = await apiRequest("login", {
         method: "POST",
-        body: { username, password },
+        auth: false,
+        body: { email, password },
       });
-      token = data.token;
-      localStorage.setItem(TOKEN_KEY, token);
+      storeAuthSession(data);
       loginForm.reset();
-      setMessage(loginMessage, "", false);
+      setAuthMessage(loginMessage, "", false);
       await loadAccount();
     } catch (error) {
-      setMessage(loginMessage, error.message, true);
-    }
-  });
-
-  registerForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const username = document.querySelector("#register-username").value.trim();
-    const name = document.querySelector("#register-name").value.trim();
-    const password = document.querySelector("#register-password").value;
-
-    try {
-      await api("register", {
-        method: "POST",
-        body: { username, name, password },
-      });
-      registerForm.reset();
-      setMessage(registerMessage, "", false);
-      switchAuthTab("login");
-      document.querySelector("#login-username").value = username;
-      setMessage(loginMessage, "สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ", false);
-    } catch (error) {
-      setMessage(registerMessage, error.message, true);
-    }
-  });
-
-  forgotForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const username = document.querySelector("#forgot-username").value.trim();
-    const newPassword = document.querySelector("#forgot-password").value;
-
-    try {
-      await api("forgot-password", {
-        method: "POST",
-        body: { username, newPassword },
-      });
-      forgotForm.reset();
-      setMessage(forgotMessage, "", false);
-      switchAuthTab("login");
-      document.querySelector("#login-username").value = username;
-      setMessage(
-        loginMessage,
-        "ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่",
-        false
-      );
-    } catch (error) {
-      setMessage(forgotMessage, error.message, true);
+      setAuthMessage(loginMessage, error.message, true);
     }
   });
 
@@ -476,7 +482,7 @@ if (loginForm) {
     event.preventDefault();
 
     try {
-      const user = await api("me", {
+      const user = await apiRequest("me", {
         method: "PUT",
         body: {
           name: profileName.value.trim(),
@@ -487,7 +493,7 @@ if (loginForm) {
         },
       });
       fillProfile(user);
-      setMessage(profileMessage, "บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว", false);
+      setAuthMessage(profileMessage, "บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว", false);
     } catch (error) {
       handleAuthError(error, profileMessage);
     }
@@ -497,7 +503,7 @@ if (loginForm) {
     event.preventDefault();
 
     try {
-      await api("exercises", {
+      await apiRequest("exercises", {
         method: "POST",
         body: {
           type: exerciseType.value,
@@ -512,8 +518,8 @@ if (loginForm) {
       exerciseDistance.value = "";
       exerciseSteps.value = "";
       exerciseNote.value = "";
-      setMessage(exerciseMessage, "บันทึกประวัติการออกกำลังกายเรียบร้อยแล้ว", false);
-      const exercises = await api("exercises");
+      setAuthMessage(exerciseMessage, "บันทึกประวัติการออกกำลังกายเรียบร้อยแล้ว", false);
+      const exercises = await apiRequest("exercises");
       renderWalkStats(exercises);
       renderExerciseHistory(exercises);
     } catch (error) {
@@ -523,15 +529,14 @@ if (loginForm) {
 
   logoutButton.addEventListener("click", async () => {
     try {
-      await api("logout", { method: "POST" });
+      await apiRequest("logout", { method: "POST" });
     } catch {}
-    token = "";
-    localStorage.removeItem(TOKEN_KEY);
+    clearAuthSession();
     profileForm.reset();
-    setMessage(profileMessage, "", false);
-    setMessage(exerciseMessage, "", false);
+    setAuthMessage(profileMessage, "", false);
+    setAuthMessage(exerciseMessage, "", false);
     showAuthSection();
-    switchAuthTab("login");
+    setAuthMessage(loginMessage, "ออกจากระบบเรียบร้อยแล้ว", false);
   });
 
   const today = new Date();
@@ -542,12 +547,125 @@ if (loginForm) {
     "-" +
     String(today.getDate()).padStart(2, "0");
 
-  if (token) {
+  const savedTokens = authTokens();
+  if (savedTokens.token || savedTokens.refreshToken) {
+    setAuthMessage(loginMessage, "กำลังตรวจสอบสถานะการเข้าสู่ระบบ...", false);
     loadAccount();
   } else {
     showAuthSection();
-    switchAuthTab("login");
   }
+}
+
+// ---- หน้าสมัครสมาชิก ----
+
+const registerForm = document.querySelector("#register-form");
+
+if (registerForm) {
+  const registerMessage = document.querySelector("#register-message");
+
+  registerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = document.querySelector("#register-email").value.trim();
+    const name = document.querySelector("#register-name").value.trim();
+    const password = document.querySelector("#register-password").value;
+    const confirmPassword = document.querySelector("#register-confirm").value;
+
+    if (password !== confirmPassword) {
+      setAuthMessage(registerMessage, "รหัสผ่านทั้งสองช่องไม่ตรงกัน", true);
+      return;
+    }
+
+    const submitButton = registerForm.querySelector("button[type='submit']");
+    submitButton.disabled = true;
+
+    try {
+      const data = await apiRequest("register", {
+        method: "POST",
+        auth: false,
+        body: { email, name, password },
+      });
+      registerForm.reset();
+      setAuthMessage(registerMessage, data.message || "สมัครสมาชิกสำเร็จ", false);
+    } catch (error) {
+      setAuthMessage(registerMessage, error.message, true);
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+}
+
+// ---- หน้าลืมรหัสผ่าน ----
+
+const forgotForm = document.querySelector("#forgot-form");
+
+if (forgotForm) {
+  const forgotMessage = document.querySelector("#forgot-message");
+  const resetForm = document.querySelector("#reset-form");
+  const resetMessage = document.querySelector("#reset-message");
+  let recoveryToken = "";
+
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const hashError = hashParams.get("error_description");
+  if (hashError) {
+    setAuthMessage(forgotMessage, hashError, true);
+  }
+  if (hashParams.get("type") === "recovery" && hashParams.get("access_token")) {
+    recoveryToken = hashParams.get("access_token");
+    forgotForm.hidden = true;
+    resetForm.hidden = false;
+    setAuthMessage(resetMessage, "กรุณาตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)", false);
+  }
+
+  forgotForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = document.querySelector("#forgot-email").value.trim();
+
+    try {
+      const data = await apiRequest("forgot-password", {
+        method: "POST",
+        auth: false,
+        body: { email },
+      });
+      setAuthMessage(
+        forgotMessage,
+        data.message || "ถ้าอีเมลนี้มีบัญชีอยู่ ระบบได้ส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปให้แล้ว",
+        false
+      );
+    } catch (error) {
+      setAuthMessage(forgotMessage, error.message, true);
+    }
+  });
+
+  resetForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const password = document.querySelector("#reset-password").value;
+    const confirmPassword = document.querySelector("#reset-confirm").value;
+
+    if (password !== confirmPassword) {
+      setAuthMessage(resetMessage, "รหัสผ่านทั้งสองช่องไม่ตรงกัน", true);
+      return;
+    }
+
+    try {
+      const data = await apiRequest("reset-password", {
+        method: "POST",
+        auth: false,
+        token: recoveryToken,
+        body: { password },
+      });
+      window.history.replaceState(null, "", window.location.pathname);
+      resetForm.reset();
+      resetForm.hidden = true;
+      forgotForm.hidden = false;
+      setAuthMessage(
+        forgotMessage,
+        data.message || "ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว กรุณาเข้าสู่ระบบ",
+        false
+      );
+    } catch (error) {
+      setAuthMessage(resetMessage, error.message, true);
+    }
+  });
 }
 
 // ---- หน้าเดิน: ติดตามเส้นทางด้วย GPS ----
@@ -1039,7 +1157,8 @@ if (walkStartButton) {
     walkConsent.disabled = false;
     walkSaveButton.disabled = true;
     updateSaveMessage("", false);
-    walkSaveLoginTip.hidden = Boolean(localStorage.getItem(AUTH_TOKEN_KEY));
+    const tokens = authTokens();
+    walkSaveLoginTip.hidden = Boolean(tokens.token || tokens.refreshToken);
     walkSavePanel.hidden = false;
     walkSavePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -1082,8 +1201,8 @@ if (walkStartButton) {
       return;
     }
 
-    const token = localStorage.getItem(AUTH_TOKEN_KEY) || "";
-    if (!token) {
+    const tokens = authTokens();
+    if (!tokens.token && !tokens.refreshToken) {
       walkSaveLoginTip.hidden = false;
       updateSaveMessage("กรุณาเข้าสู่ระบบก่อนบันทึกประวัติการเดิน", true);
       return;
@@ -1094,37 +1213,17 @@ if (walkStartButton) {
     const distanceKm = Math.round((walkDistanceM / 1000) * 100) / 100;
 
     try {
-      const response = await fetch("/api/exercises", {
+      await apiRequest("exercises", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token,
-        },
-        body: JSON.stringify({
+        body: {
           type: "walk",
           date: walkStartedDate || todayIso(),
           minutes,
           distanceKm,
           steps: walkSteps,
           note: "บันทึกจากหน้าเริ่มเดิน (GPS)",
-        }),
+        },
       });
-
-      let data = null;
-      try {
-        data = await response.json();
-      } catch {
-        data = null;
-      }
-
-      if (!response.ok) {
-        const error = new Error(
-          data && data.error ? data.error : "บันทึกประวัติไม่สำเร็จ"
-        );
-        error.status = response.status;
-        throw error;
-      }
-
       updateSaveMessage(
         "บันทึกประวัติการเดินเรียบร้อยแล้ว ดูย้อนหลังได้ที่หน้าเข้าสู่ระบบ",
         false
