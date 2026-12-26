@@ -275,6 +275,13 @@ const D1_SCHEMA = [
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS exercises_user_date_idx ON exercises (user_id, date DESC)`,
+  `CREATE TABLE IF NOT EXISTS activities (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_key TEXT NOT NULL,
+    title TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS activities_owner_idx ON activities (owner_key, id)`,
 ];
 
 const D1_ACCESS_TTL_MS = 60 * 60 * 1000;
@@ -720,6 +727,86 @@ async function d1DeleteExercise(req, res) {
   res.status(204).end();
 }
 
+function getGuestId(req) {
+  const value = String(req.headers["x-guest-id"] || "").trim();
+  if (!/^[A-Za-z0-9_-]{12,64}$/.test(value)) return "";
+  return value;
+}
+
+async function resolveD1ActivityOwner(req, res) {
+  const token = getBearerToken(req);
+  const db = await ensureD1();
+  if (token) {
+    const row = await db
+      .prepare(
+        "SELECT u.id FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > ?"
+      )
+      .bind(token, Date.now())
+      .first();
+    if (row) {
+      return { kind: "user", key: "user:" + row.id, userId: row.id, db };
+    }
+  }
+  const guestId = getGuestId(req);
+  if (guestId) {
+    return { kind: "guest", key: "guest:" + guestId, guestId, db };
+  }
+  res.status(401).json({ error: "กรุณาเข้าสู่ระบบหรือระบุรหัสอุปกรณ์ก่อน" });
+  return null;
+}
+
+function activityFromD1Row(row) {
+  return { id: row.id, title: row.title, createdAt: row.created_at || "" };
+}
+
+async function d1GetActivities(req, res) {
+  const owner = await resolveD1ActivityOwner(req, res);
+  if (!owner) return;
+  const result = await owner.db
+    .prepare("SELECT id, title, created_at FROM activities WHERE owner_key = ? ORDER BY id ASC")
+    .bind(owner.key)
+    .all();
+  const rows = Array.isArray(result.results) ? result.results : [];
+  res.json(rows.map(activityFromD1Row));
+}
+
+async function d1PostActivity(req, res) {
+  const owner = await resolveD1ActivityOwner(req, res);
+  if (!owner) return;
+  const title = String((req.body || {}).title ?? "").trim();
+  if (title === "") {
+    return res.status(400).json({ error: "กรุณาพิมพ์ชื่อกิจกรรม" });
+  }
+  if (title.length > 120) {
+    return res.status(400).json({ error: "ชื่อกิจกรรมยาวเกินไป (ไม่เกิน 120 ตัวอักษร)" });
+  }
+  const row = await owner.db
+    .prepare(
+      "INSERT INTO activities (owner_key, title, created_at) VALUES (?, ?, ?) RETURNING id, title, created_at"
+    )
+    .bind(owner.key, title, new Date().toISOString())
+    .first();
+  if (!row) throw httpError(502, "บันทึกกิจกรรมไม่สำเร็จ");
+  res.status(201).json(activityFromD1Row(row));
+}
+
+async function d1DeleteActivity(req, res) {
+  const owner = await resolveD1ActivityOwner(req, res);
+  if (!owner) return;
+  const id = String(req.params.id ?? "").trim();
+  if (!/^\d+$/.test(id)) {
+    return res.status(400).json({ error: "รหัสกิจกรรมไม่ถูกต้อง" });
+  }
+  const row = await owner.db
+    .prepare("DELETE FROM activities WHERE id = ? AND owner_key = ? RETURNING id")
+    .bind(Number(id), owner.key)
+    .first();
+  if (!row) {
+    return res.status(404).json({ error: "ไม่พบกิจกรรมนี้" });
+  }
+  res.status(204).end();
+}
+
 // ---- สมัครสมาชิก / เข้าสู่ระบบ / ออกจากระบบ / ลืมรหัสผ่าน (Supabase Auth) ----
 
 async function sessionResponse(session) {
@@ -1156,6 +1243,152 @@ app.delete(
       return res.status(404).json({ error: "ไม่พบประวัติการออกกำลังกายนี้" });
     }
 
+    res.status(204).end();
+  })
+);
+
+// ---- รายการกิจกรรมของฉัน (activity checklist) ----
+
+async function resolveSupabaseActivityOwner(req, res) {
+  const token = getBearerToken(req);
+  if (token) {
+    const userResult = await supabaseRequest("/auth/v1/user", { token });
+    if (userResult.ok && userResult.data && userResult.data.id) {
+      return { kind: "user", userId: userResult.data.id, token, headers: {} };
+    }
+  }
+  const guestId = getGuestId(req);
+  if (guestId) {
+    const config = supabaseConfig();
+    return {
+      kind: "guest",
+      guestId,
+      token: config ? config.anonKey : "",
+      headers: { "x-guest-id": guestId },
+    };
+  }
+  res.status(401).json({ error: "กรุณาเข้าสู่ระบบหรือระบุรหัสอุปกรณ์ก่อน" });
+  return null;
+}
+
+function supabaseActivityRow(row) {
+  return { id: row.id, title: row.title, createdAt: row.created_at || "" };
+}
+
+app.get(
+  "/api/activities",
+  d1Only(d1GetActivities),
+  asyncRoute(async (req, res) => {
+    const owner = await resolveSupabaseActivityOwner(req, res);
+    if (!owner) return;
+
+    const query = { select: "id,title,created_at", order: "id.asc" };
+    if (owner.kind === "user") {
+      query.user_id = "eq." + owner.userId;
+    } else {
+      query.user_id = "is.null";
+      query.guest_id = "eq." + owner.guestId;
+    }
+
+    const result = await supabaseRequest("/rest/v1/activities", {
+      token: owner.token,
+      headers: owner.headers,
+      query,
+    });
+    if (!result.ok) {
+      if (isMissingTableResult(result)) {
+        throw httpError(
+          503,
+          "ยังไม่ได้สร้างตาราง activities ใน Supabase — กรุณารันไฟล์ database/supabase.sql ใน Supabase SQL Editor"
+        );
+      }
+      throw httpError(502, "โหลดรายการกิจกรรมไม่สำเร็จ");
+    }
+    const rows = Array.isArray(result.data) ? result.data : [];
+    res.json(rows.map(supabaseActivityRow));
+  })
+);
+
+app.post(
+  "/api/activities",
+  d1Only(d1PostActivity),
+  asyncRoute(async (req, res) => {
+    const owner = await resolveSupabaseActivityOwner(req, res);
+    if (!owner) return;
+
+    const title = String((req.body || {}).title ?? "").trim();
+    if (title === "") {
+      return res.status(400).json({ error: "กรุณาพิมพ์ชื่อกิจกรรม" });
+    }
+    if (title.length > 120) {
+      return res.status(400).json({ error: "ชื่อกิจกรรมยาวเกินไป (ไม่เกิน 120 ตัวอักษร)" });
+    }
+
+    const insertBody =
+      owner.kind === "user"
+        ? { user_id: owner.userId, title }
+        : { guest_id: owner.guestId, title };
+
+    const result = await supabaseRequest("/rest/v1/activities", {
+      method: "POST",
+      token: owner.token,
+      headers: { ...owner.headers, Prefer: "return=representation" },
+      body: insertBody,
+    });
+    if (!result.ok) {
+      if (isMissingTableResult(result)) {
+        throw httpError(
+          503,
+          "ยังไม่ได้สร้างตาราง activities ใน Supabase — กรุณารันไฟล์ database/supabase.sql ใน Supabase SQL Editor"
+        );
+      }
+      throw httpError(502, "บันทึกกิจกรรมไม่สำเร็จ");
+    }
+    const row = Array.isArray(result.data) ? result.data[0] : null;
+    if (!row) throw httpError(502, "บันทึกกิจกรรมไม่สำเร็จ");
+    res.status(201).json(supabaseActivityRow(row));
+  })
+);
+
+app.delete(
+  "/api/activities/:id",
+  d1Only(d1DeleteActivity),
+  asyncRoute(async (req, res) => {
+    const owner = await resolveSupabaseActivityOwner(req, res);
+    if (!owner) return;
+
+    const id = String(req.params.id ?? "").trim();
+    if (!/^\d+$/.test(id)) {
+      return res.status(400).json({ error: "รหัสกิจกรรมไม่ถูกต้อง" });
+    }
+
+    const query = { id: "eq." + id };
+    if (owner.kind === "user") {
+      query.user_id = "eq." + owner.userId;
+    } else {
+      query.user_id = "is.null";
+      query.guest_id = "eq." + owner.guestId;
+    }
+
+    const result = await supabaseRequest("/rest/v1/activities", {
+      method: "DELETE",
+      token: owner.token,
+      headers: { ...owner.headers, Prefer: "return=representation" },
+      query,
+    });
+    if (!result.ok) {
+      if (isMissingTableResult(result)) {
+        throw httpError(
+          503,
+          "ยังไม่ได้สร้างตาราง activities ใน Supabase — กรุณารันไฟล์ database/supabase.sql ใน Supabase SQL Editor"
+        );
+      }
+      throw httpError(502, "ลบกิจกรรมไม่สำเร็จ");
+    }
+    const rows = Array.isArray(result.data) ? result.data : [];
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "ไม่พบกิจกรรมนี้" });
+    }
     res.status(204).end();
   })
 );

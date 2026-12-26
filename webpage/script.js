@@ -64,7 +64,10 @@ async function apiRequest(path, options = {}) {
   const explicitToken = options.token || "";
 
   async function requestOnce() {
-    const headers = { "Content-Type": "application/json" };
+    const headers = {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    };
     const token = explicitToken || (useStoredAuth ? authTokens().token : "");
     if (token) headers.Authorization = "Bearer " + token;
 
@@ -113,40 +116,146 @@ async function apiRequest(path, options = {}) {
   return result.data;
 }
 
-// ---- หน้าแรก: เพิ่มกิจกรรม ----
+// ---- หน้าแรก: รายการกิจกรรมของฉัน (ส่งข้อมูลไปเก็บที่ API เพื่อไม่หายเมื่อรีเฟรช) ----
 
 const input = document.querySelector("#activity-input");
 const addButton = document.querySelector("#add-button");
 const list = document.querySelector("#activity-list");
 const emptyMessage = document.querySelector("#empty-message");
-
-let count = 0;
+const activityMessage = document.querySelector("#activity-message");
 
 if (addButton) {
-  addButton.addEventListener("click", () => {
-    const title = input.value.trim();
-    if (title === "") return;
+  let activityItems = [];
+  let activitySaving = false;
 
-    count = count + 1;
+  function ensureGuestId() {
+    let id = localStorage.getItem("yala_guest_id") || "";
+    if (!/^[A-Za-z0-9_-]{12,64}$/.test(id)) {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        id = window.crypto.randomUUID();
+      } else {
+        id =
+          "guest-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+      }
+      localStorage.setItem("yala_guest_id", id);
+    }
+    return id;
+  }
 
-    const li = document.createElement("li");
-    li.textContent = count + ". " + title;
+  function activityHeaders() {
+    return { "X-Guest-Id": ensureGuestId() };
+  }
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete-button";
-    deleteButton.textContent = "✕ ลบ";
-    deleteButton.addEventListener("click", () => {
-      li.remove();
-      if (list.children.length === 0) emptyMessage.hidden = false;
+  function setActivityMessage(text, isError) {
+    if (!activityMessage) return;
+    activityMessage.textContent = text;
+    activityMessage.classList.toggle("error", isError === true);
+    activityMessage.classList.toggle("success", isError !== true);
+  }
+
+  async function activityRequest(path, options = {}) {
+    const requestOptions = {
+      ...options,
+      headers: { ...activityHeaders(), ...(options.headers || {}) },
+    };
+
+    try {
+      return await apiRequest(path, requestOptions);
+    } catch (error) {
+      if (error.status === 401 && options.auth !== false) {
+        clearAuthSession();
+        return apiRequest(path, { ...requestOptions, auth: false });
+      }
+      throw error;
+    }
+  }
+
+  function renderActivities() {
+    list.innerHTML = "";
+
+    activityItems.forEach((item, index) => {
+      const li = document.createElement("li");
+      li.textContent = index + 1 + ". " + item.title;
+
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "delete-button";
+      deleteButton.textContent = "✕ ลบ";
+      deleteButton.addEventListener("click", () => {
+        removeActivity(item, deleteButton);
+      });
+
+      li.appendChild(deleteButton);
+      list.appendChild(li);
     });
 
-    li.appendChild(deleteButton);
-    list.appendChild(li);
+    emptyMessage.hidden = activityItems.length !== 0;
+  }
 
-    input.value = "";
-    input.focus();
-    emptyMessage.hidden = true;
-  });
+  async function loadActivities() {
+    try {
+      const data = await activityRequest("activities");
+      activityItems = Array.isArray(data) ? data : [];
+      renderActivities();
+      setActivityMessage("", false);
+    } catch (error) {
+      setActivityMessage(error.message || "โหลดรายการกิจกรรมไม่สำเร็จ", true);
+    }
+  }
+
+  async function addActivity() {
+    const title = input.value.trim();
+    if (title === "" || activitySaving) return;
+
+    activitySaving = true;
+    addButton.disabled = true;
+
+    try {
+      const created = await activityRequest("activities", {
+        method: "POST",
+        body: { title },
+      });
+      activityItems.push(created);
+      renderActivities();
+      input.value = "";
+      input.focus();
+      setActivityMessage("บันทึกกิจกรรมเรียบร้อยแล้ว", false);
+    } catch (error) {
+      setActivityMessage(error.message || "บันทึกกิจกรรมไม่สำเร็จ", true);
+    } finally {
+      activitySaving = false;
+      addButton.disabled = false;
+    }
+  }
+
+  async function removeActivity(item, button) {
+    if (button) button.disabled = true;
+
+    try {
+      await activityRequest("activities/" + encodeURIComponent(item.id), {
+        method: "DELETE",
+      });
+      activityItems = activityItems.filter((entry) => entry.id !== item.id);
+      renderActivities();
+      setActivityMessage("ลบกิจกรรมเรียบร้อยแล้ว", false);
+    } catch (error) {
+      if (button) button.disabled = false;
+      setActivityMessage(error.message || "ลบกิจกรรมไม่สำเร็จ", true);
+    }
+  }
+
+  addButton.addEventListener("click", addActivity);
+
+  if (input) {
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addActivity();
+      }
+    });
+  }
+
+  loadActivities();
 }
 
 // ---- หน้าสถานที่: ค้นหาและตัวกรอง ----
