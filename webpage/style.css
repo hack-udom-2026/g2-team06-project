@@ -1565,3 +1565,73 @@ footer p {
   color: #9fd8ff;
   font-size: 0.98rem;
 }
+
+/* ---- หน้า walking: Walking Tracker (Leaflet + OSM) ---- */
+
+#walking-status {
+  font-size: 1.15rem;
+}
+
+.walk-panel .walk-actions .btn-primary,
+.walk-panel .walk-actions .btn-ghost {
+  font-family: inherit;
+  font-size: 1.05rem;
+  padding: 13px 26px;
+  cursor: pointer;
+}
+
+.walking-map-error {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #ffb086;
+  font-weight: 700;
+}
+
+.walking-summary {
+  margin-top: 24px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30);
+}
+
+.walking-summary h3 {
+  margin: 0 0 14px;
+  text-align: center;
+  color: var(--navy);
+  font-size: 1.35rem;
+}
+
+.summary-list {
+  display: grid;
+  gap: 2px;
+}
+
+.summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 11px 0;
+  border-bottom: 1px dashed var(--line);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.summary-row:last-child {
+  border-bottom: none;
+}
+
+.summary-value {
+  color: var(--navy);
+  font-weight: 800;
+  text-align: right;
+}

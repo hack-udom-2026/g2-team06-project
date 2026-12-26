@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Walking Tracker - เดินออกกำลังกายพร้อมติดตามเส้นทาง - YALA ACTIVE</title>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <nav aria-label="เมนูหลัก">
+    <a class="brand" href="index.html">🏃 YALA <span>ACTIVE</span></a>
+    <div class="menu">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="walking.html" aria-current="page">เดิน</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#stats">สถิติ</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+      <a href="login.html">เข้าสู่ระบบ</a>
+      <a class="cta" href="index.html#join">เริ่มต้นเลย</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="page-hero" id="walking">
+      <h2>🚶 Walking Tracker - เดินออกกำลังกายพร้อมติดตามเส้นทาง</h2>
+      <p class="subtitle">กดเริ่มเดิน เว็บไซต์จะขออนุญาตใช้ตำแหน่ง GPS ก่อนเริ่มติดตาม แสดงแผนที่ Leaflet + OpenStreetMap วาดเส้นทางที่คุณเดินจริง พร้อมระยะทาง เวลา และจำนวนก้าวจากเซนเซอร์การเคลื่อนไหว (เมื่ออุปกรณ์รองรับ)</p>
+    </section>
+
+    <section class="walk-panel">
+      <div class="walk-live-stats">
+        <div><strong id="walking-distance">0 ม.</strong><span>ระยะทางที่เดิน</span></div>
+        <div><strong id="walking-time">00:00</strong><span>เวลาที่ใช้เดิน</span></div>
+        <div><strong id="walking-steps">—</strong><span id="walking-steps-label">จำนวนก้าว</span></div>
+        <div><strong id="walking-status">ยังไม่เริ่ม</strong><span>สถานะ</span></div>
+      </div>
+
+      <div class="walk-actions">
+        <button id="walking-start-button" type="button" class="btn-primary">▶ เริ่มเดิน (Start walking)</button>
+        <button id="walking-pause-button" type="button" class="btn-ghost" hidden>⏸ หยุดชั่วคราว (Pause walking)</button>
+        <button id="walking-resume-button" type="button" class="btn-ghost" hidden>▶ เดินต่อ (Resume walking)</button>
+        <button id="walking-finish-button" type="button" class="btn-ghost" hidden>⏹ สิ้นสุดการเดิน (Finish walking)</button>
+      </div>
+
+      <p id="walking-message" class="auth-message" role="status"></p>
+      <p id="walking-motion-notice" class="auth-message error" role="status" hidden>⚠️ อุปกรณ์นี้ไม่รองรับการนับก้าวจากเซนเซอร์การเคลื่อนไหว (DeviceMotion) จึงไม่แสดงจำนวนก้าว</p>
+
+      <div id="walking-map" class="walk-map" role="application" aria-label="แผนที่แสดงตำแหน่งและเส้นทางที่เดิน"></div>
+      <p class="auth-hint">ตำแหน่งปัจจุบันและเส้นทางจะแสดงบนแผนที่เมื่อได้รับอนุญาต GPS · ข้อมูลแผนที่ © OpenStreetMap contributors</p>
+
+      <div id="walking-summary" class="walking-summary" hidden>
+        <h3>📊 สรุปผลการเดิน</h3>
+        <div id="walking-summary-content" class="summary-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="footer-brand">🏃 YALA ACTIVE</p>
+    <p>สุขภาพดี เริ่มต้นได้ที่ตัวคุณ</p>
+    <div class="footer-links">
+      <a href="index.html">หน้าแรก</a>
+      <a href="index.html#activities">กิจกรรม</a>
+      <a href="sports.html">กีฬา</a>
+      <a href="locations.html">สถานที่ออกกำลังกาย</a>
+      <a href="index.html#about">เกี่ยวกับเรา</a>
+    </div>
+    <p class="copyright">© 2026 YALA ACTIVE · จัดทำโดยนักเรียนค่ายสร้างเว็บ จังหวัดยะลา</p>
+  </footer>
+
+  <button id="top-button" aria-label="กลับขึ้นด้านบน">↑</button>
+  <script src="vendor/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
