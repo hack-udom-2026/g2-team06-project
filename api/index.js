@@ -282,12 +282,35 @@ const D1_SCHEMA = [
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS activities_owner_idx ON activities (owner_key, id)`,
+  `CREATE TABLE IF NOT EXISTS site_files (
+    path TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    content TEXT NOT NULL,
+    content_type TEXT NOT NULL DEFAULT '',
+    synced_at TEXT NOT NULL
+  )`,
 ];
 
 const D1_ACCESS_TTL_MS = 60 * 60 * 1000;
 const D1_REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-let d1SchemaReady = false;
+const SITE_FILES = [
+  "index.html",
+  "sports.html",
+  "locations.html",
+  "running.html",
+  "cycling.html",
+  "fitness.html",
+  "login.html",
+  "register.html",
+  "forgot-password.html",
+  "walking.html",
+  "style.css",
+  "script.js",
+];
+
+let d1InitPromise = null;
 
 function getD1() {
   try {
@@ -296,17 +319,56 @@ function getD1() {
   return null;
 }
 
+function getHtmlTitle(html) {
+  const match = /<title>([^<]*)<\/title>/i.exec(html || "");
+  return match ? match[1].trim() : "";
+}
+
+async function syncSiteFilesToD1(db) {
+  let assets = null;
+  try {
+    if (env && env.ASSETS && typeof env.ASSETS.fetch === "function") {
+      assets = env.ASSETS;
+    }
+  } catch {}
+  if (!assets) return;
+
+  const syncedAt = new Date().toISOString();
+  for (const filePath of SITE_FILES) {
+    try {
+      const response = await assets.fetch(new Request("https://assets.local/" + filePath));
+      if (!response || !response.ok) continue;
+      const content = await response.text();
+      const kind = filePath.endsWith(".html") ? "page" : "asset";
+      const title = kind === "page" ? getHtmlTitle(content) : "";
+      const contentType = response.headers.get("content-type") || "";
+      await db
+        .prepare(
+          "INSERT INTO site_files (path, kind, title, content, content_type, synced_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(path) DO UPDATE SET kind = excluded.kind, title = excluded.title, content = excluded.content, content_type = excluded.content_type, synced_at = excluded.synced_at WHERE site_files.content <> excluded.content OR site_files.title <> excluded.title OR site_files.kind <> excluded.kind"
+        )
+        .bind(filePath, kind, title, content, contentType, syncedAt)
+        .run();
+    } catch {}
+  }
+}
+
 async function ensureD1() {
   const db = getD1();
   if (!db) {
     throw httpError(503, "ยังไม่ได้ตั้งค่าฐานข้อมูล Cloudflare D1 (binding DB)");
   }
-  if (!d1SchemaReady) {
-    for (const statement of D1_SCHEMA) {
-      await db.prepare(statement).run();
-    }
-    d1SchemaReady = true;
+  if (!d1InitPromise) {
+    d1InitPromise = (async () => {
+      for (const statement of D1_SCHEMA) {
+        await db.prepare(statement).run();
+      }
+      await syncSiteFilesToD1(db);
+    })().catch((error) => {
+      d1InitPromise = null;
+      throw error;
+    });
   }
+  await d1InitPromise;
   return db;
 }
 

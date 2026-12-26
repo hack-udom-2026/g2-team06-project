@@ -49,3 +49,12 @@ CREATE TABLE IF NOT EXISTS activities (
 
 CREATE INDEX IF NOT EXISTS activities_owner_idx
   ON activities (owner_key, id);
+
+CREATE TABLE IF NOT EXISTS site_files (
+  path TEXT PRIMARY KEY,
+  kind TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  content TEXT NOT NULL,
+  content_type TEXT NOT NULL DEFAULT '',
+  synced_at TEXT NOT NULL
+);

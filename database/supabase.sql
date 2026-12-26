@@ -151,3 +151,22 @@ create policy "activities_delete_guest" on public.activities
     user_id is null
     and guest_id = nullif(current_setting('request.headers', true), '')::json ->> 'x-guest-id'
   );
+
+-- ============================================================
+-- 5) ตาราง site_files: สำเนาหน้าเว็บ/ไฟล์เว็บ (อ่านอย่างเดียวจาก client)
+--    ข้อมูลถูก seed โดย database/site_files.sql หรือ Worker (D1)
+-- ============================================================
+create table if not exists public.site_files (
+  path text primary key,
+  kind text not null check (kind in ('page', 'asset')),
+  title text not null default '',
+  content text not null,
+  content_type text not null default '',
+  synced_at timestamptz not null default now()
+);
+
+alter table public.site_files enable row level security;
+
+drop policy if exists "site_files_read_all" on public.site_files;
+create policy "site_files_read_all" on public.site_files
+  for select to anon, authenticated using (true);
